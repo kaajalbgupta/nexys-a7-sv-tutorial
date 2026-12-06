@@ -1,8 +1,7 @@
 """Tests for spi_master.sv with CLK_DIV=4 (sclk period = 8 clk cycles).
 
-Predict the waveform BEFORE running: tx_byte = 0xA5, the slave replies 0x3C.
-Draw sclk, mosi and miso for the whole byte. Mark the 8 rising edges where
-both sides sample. How many clk cycles from `start` to `done`?
+Predict the waveform before running: tx_byte = 0xA5, the slave replies 0x3C.
+Draw sclk, mosi, miso, busy and done for the whole byte.
 """
 import cocotb
 
@@ -44,14 +43,7 @@ async def smoke_one_byte(dut):
 async def protocol(dut):
     slave = SpiByteSlave(dut.sclk, dut.mosi, dut.miso)
     await reset_dut(dut)
-    # TODO(task 1):
-    #   (a) 50 random bytes in both directions (set slave.next_reply before
-    #       each transfer): every byte must arrive intact both ways
-    #   (b) busy is 1 from the cycle after start until done, then 0
-    #   (c) sclk is low whenever busy is 0 (mode 0 idle state)
-    #   (d) slave.sclk_min_half_ns == CLK_DIV * 10 (each sclk phase is
-    #       exactly CLK_DIV clocks)
-    todo("write protocol()")
+    todo("task 1: test the SPI master against its spec")
     await mid_cycle(dut.clk)
 
 

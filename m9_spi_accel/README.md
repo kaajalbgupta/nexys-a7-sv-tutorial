@@ -43,35 +43,39 @@ everything you've built so far is in the final design.
 
 ## Tasks
 
+1. **SPI master** (`rtl/spi_master.sv`): implement it and prove it correct.
+2. **Accelerometer controller** (`rtl/adxl362_ctrl.sv`): implement it and
+   prove it correct.
+3. **Tilt to velocity** (`rtl/tilt_to_velocity.sv`): implement and test.
+4. **Make the square respond to tilt on the board.** Work out yourself how
+   to tell whether the sensor is talking to you at all.
+
+## Running the testbench
+
+```
+make lint M=m9
+make test M=m9                 # or T=spi, T=adxl, T=tilt
+make waves M=m9 T=adxl
+```
+
+The tests use `CLK_DIV = 4` and, for the controller, `POLL_DIV = 2000`.
 `tb/spi_models.py` is complete:
 
-- `SpiByteSlave` exchanges single bytes.
-- `Adxl362Model` acts like the sensor's SPI register interface. It records
-  every transaction and flags protocol violations. In standby, its data
-  registers read 0 until POWER_CTL is written, as the real part's do.
-
-1. **SPI master** (`rtl/spi_master.sv`, `tb/test_spi_master.py`).
-   *Purpose:* a protocol where *you* generate the clock. You need to get
-   which edge drives and which edge samples exactly right. Tests run at
-   `CLK_DIV = 4`.
-2. **ADXL362 controller** (`rtl/adxl362_ctrl.sv`, `tb/test_adxl362_ctrl.py`).
-   *Purpose:* an FSM that drives another module through a handshake
-   (`start`/`done`). It covers multi-byte transactions with chip select and a
-   one-time initialisation. Check the exact transactions, the signs of the
-   readings, and the polling rate.
-3. **Tilt to velocity** (`rtl/tilt_to_velocity.sv`, `tb/test_tilt_to_velocity.py`).
-   *Purpose:* signed arithmetic again: arithmetic shifts, clamping, and a
-   deadzone.
-4. **On the board**: debug with the LEDs first. Flat on the desk, `accel_x`
-   and `accel_y` should be near 0. Tilt the board 90° and one of them should
-   read about ±64 (1 g at ±2 g range). Only then connect the monitor. Stretch
-   goal: read DEVID_AD at start-up and show it on the LEDs, which is the
-   classic "is the bus working at all?" check.
+- `SpiByteSlave` exchanges single bytes (`next_reply` sets what it sends
+  back).
+- `Adxl362Model` acts like the sensor's SPI register interface:
+  - `.regs` is its register file.
+  - `.transactions` records every transaction as `(command, address,
+    data bytes)`.
+  - `.violations` lists protocol errors.
+  - `.sclk_min_half_ns` is the shortest SCLK phase it saw.
+  - In standby, its data registers read 0 until POWER_CTL is written, as
+    the real part's do.
 
 ## Check yourself
 
-- In SPI mode 0, why does the master change MOSI on the *falling* edge?
-- Why doesn't MISO need a two-flop synchronizer, when the UART's RX line did?
+- In SPI mode 0, on which edge does your master change MOSI, and why?
+- Does MISO need a two-flop synchronizer? Compare with the UART's RX line.
 - The square moves once per frame, but the accelerometer is read at 100 Hz.
   What would you need to change if they had to be in step?
 

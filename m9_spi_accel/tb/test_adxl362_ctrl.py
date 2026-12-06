@@ -1,8 +1,8 @@
 """Tests for adxl362_ctrl.sv against a model of the ADXL362's SPI interface,
 with CLK_DIV=4 and POLL_DIV=2000 (a read every 20 us).
 
-Predict: list the bytes on mosi for the first two transactions, and say
-where csn goes high. How many clock cycles does one XDATA+YDATA read take?
+Predict before running: the bytes on mosi for the first two transactions,
+and where csn goes high.
 """
 import cocotb
 
@@ -38,17 +38,7 @@ async def smoke_reads_tilt(dut):
 async def protocol_and_updates(dut):
     acl = Adxl362Model(dut.csn, dut.sclk, dut.mosi, dut.miso)
     await setup_clocked(dut)
-    # TODO(task 2):
-    #   (a) after a few reads, acl.transactions[0] must be the POWER_CTL
-    #       write: (0x0A, POWER_CTL, [0x02]); every later one must be a read
-    #       (0x0B, XDATA, [x, y])
-    #   (b) acl.violations must be empty
-    #   (c) change acl.regs[XDATA]/[YDATA] (try -128, -1, 0, 127) and check
-    #       the next valid shows the new values with the right sign
-    #   (d) consecutive valid pulses are POLL_DIV cycles apart (or what you
-    #       designed: write down which, and why)
-    #   (e) acl.sclk_min_half_ns: what does the ADXL362 datasheet allow?
-    todo(f"write protocol_and_updates() (POWER_CTL={POWER_CTL:#x})")
+    todo("task 2: test the controller against the protocol and its spec")
     await mid_cycle(dut.clk)
 
 

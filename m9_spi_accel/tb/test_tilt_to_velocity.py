@@ -1,6 +1,6 @@
 """Tests for tilt_to_velocity.sv (SHIFT=3, DEADZONE=8).
 
-Predict: vel_x for accel_x = 0, 7, 8, 15, 16, 63, 127, -8, -9, -128.
+Predict before running: vel_x for accel_x = 0, 7, 8, 15, 16, 63, 127, -8, -9, -128.
 """
 import cocotb
 
@@ -22,9 +22,7 @@ async def smoke_extremes(dut):
 
 @cocotb.test()
 async def all_inputs(dut):
-    # TODO(task 3): a Python model (careful: Python's >> on negative ints is
-    # already arithmetic, i.e. floor division) and all 256 values on each axis.
-    todo("write all_inputs()")
+    todo("task 3: test every input value on both axes")
 
 
 def test_tilt_to_velocity():
