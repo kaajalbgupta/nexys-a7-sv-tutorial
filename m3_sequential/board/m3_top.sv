@@ -1,6 +1,6 @@
 // Board wrapper for module 3.
 //   LED[0]    blinky: the top bit of a free-running 27-bit counter
-//   LED[1]    TODO(task 5): toggles once per second, using the 1 Hz tick
+//   LED[1]    (task 5) toggles once per second
 //   LED[15:8] seconds counter: an 8-bit counter enabled by the 1 Hz tick
 //   CPU_RESETN (red button) resets everything
 module m3_top (

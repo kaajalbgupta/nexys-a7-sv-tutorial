@@ -3,17 +3,21 @@
 Nine modules take you from "a wire between a switch and an LED" to "tilt the
 board and a square moves on a VGA monitor". Each module gives you:
 
-- a README with *why*, what to read, numbered tasks, and questions to check
-  yourself with
-- RTL skeletons with TODOs. They lint clean and compile, but drive
-  placeholder values, so the tests run and fail for a reason.
-- cocotb testbenches with all the plumbing done. The stimulus and the checks
-  that teach you something are left as TODOs.
+- a README with the module's goal, what's new in it (and what to read), a
+  numbered task list, and how to run its testbench. The task lists get
+  vaguer as the modules go on: by module 9 you're given a spec and expected
+  to work out the rest.
+- RTL skeletons: the module's ports and a behavioural spec in the header,
+  plus a placeholder block that drives constant outputs. They lint clean and
+  compile, so the tests run and fail for a reason.
+- cocotb testbenches with all the plumbing done. Each has smoke checks that
+  fail until the RTL works, and `todo(...)` stubs where your own tests go.
 - a board top and constraints for the Nexys A7-100T
 
 There are **no solutions** in this repo. Some reading links point to complete
 designs; the READMEs say when, and it's best to look at those *after* you've
-made your own attempt.
+made your own attempt. There are no hints either. If you're stuck and want
+one, ask for it.
 
 ## Contents
 
@@ -199,8 +203,8 @@ bouncy button.
 
 ## Module 5: State machines
 
-[m5_fsm/](m5_fsm/README.md): `typedef enum` states, the three-block FSM
-idiom, and Moore vs Mealy outputs. You'll build a traffic light with a
+[m5_fsm/](m5_fsm/README.md): `typedef enum` states and Moore vs Mealy
+outputs. You'll build a traffic light with a
 pedestrian button, plus a PWM dimmer.
 
 - **Board:** the two RGB LEDs.
@@ -208,15 +212,13 @@ pedestrian button, plus a PWM dimmer.
 ## Module 6: 7-segment display
 
 [m6_sevenseg/](m6_sevenseg/README.md): a multiplexed 8-digit driver
-assembled from your m2 decoder and m3 clock enable, plus binary-to-BCD
-conversion.
+built from your earlier modules, plus binary-to-BCD conversion.
 
 - **Board:** hex or decimal display of the switches, and a seconds counter.
 
 ## Module 7: UART
 
-[m7_uart/](m7_uart/README.md): TX, then RX (synchronized, sampling mid-bit),
-then echo, at 115200 baud through the onboard USB-UART bridge, with a
+[m7_uart/](m7_uart/README.md): TX, then RX, then echo, at 115200 baud through the onboard USB-UART bridge, with a
 valid/ready handshake.
 
 - **Board:** type in `make term` and see each character echoed and shown on
