@@ -3,9 +3,8 @@
 Decoding the display needs the 7-segment patterns you wrote in module 2's
 tb/seg_table.py, so finish that first.
 
-Predict the waveform: value = 0x76543210, nothing blanked. Draw an_n[7:0] for
-40 cycles. How long is one full refresh of all 8 digits? What should seg_n
-show while an_n == 0b11111011?
+Predict the waveform before running: value = 0x76543210, nothing blanked.
+Draw an_n and seg_n for 40 cycles.
 """
 import sys
 from collections import Counter
@@ -80,15 +79,7 @@ async def shows_value(dut):
     dut.value.value, dut.blank.value, dut.dp.value = 0x76543210, 0, 0
     await setup_clocked(dut)
     per_digit, multi, dark = await scan(dut, 4 * 8 * DIV)
-    # TODO(task 1): assert that
-    #   - shown(per_digit) == "76543210"
-    #   - every digit was lit for the same number of cycles
-    #   - while each digit was lit, it ONLY ever showed its own pattern
-    #     (len(per_digit[i]) == 1): this is the ghosting check
-    #   - multi == 0
-    # Then a second scenario: change value, blank two digits and set a few
-    # decimal points, and check those too.
-    todo(f"check the scan; display reads '{shown(per_digit)}', multi={multi}, dark={dark}")
+    todo(f"task 1: check the display (reads '{shown(per_digit)}', multi={multi}, dark={dark})")
 
 
 def test_sevenseg_mux():
