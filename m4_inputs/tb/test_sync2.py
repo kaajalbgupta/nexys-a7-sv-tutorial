@@ -1,9 +1,7 @@
 """Tests for sync2.sv.
 
-Predict the waveform: d changes from 0 to 1 at a random moment *between* clock
-edges. Draw clk, d, the first flop and q. How many rising edges until q is 1?
-Could it be one more on real hardware? (In simulation there's no metastability:
-what does that tell you about what simulation can and can't prove?)
+Predict the waveform before running: d changes at an arbitrary moment between
+clock edges. Draw clk, d, both flops and q.
 """
 import cocotb
 import pytest
@@ -28,10 +26,7 @@ async def latency_is_two(dut):
     start_clock(dut.clk)
     await mid_cycle(dut.clk, 3)
     await Timer(3.7, unit="ns")   # change d at an odd moment, not at mid-cycle
-    # TODO(task 1): set d to a new value here, then check q at each of the
-    # next three mid-cycles: it must be the old value, the old value, then the
-    # new one. Repeat for a few values (for WIDTH=4, try several patterns).
-    todo("write latency_is_two()")
+    todo("task 1: test the synchronizer's exact latency")
 
 
 @pytest.mark.parametrize("width", [1, 4])

@@ -48,26 +48,32 @@ module 7.
 
 ## Tasks
 
-`tb/bouncy.py` gives you a simulated push-button (`bouncy_press`) that bounces
-at random times not aligned to the clock, plus a `PulseCounter` monitor.
-They're complete; your job is to decide what correct behaviour is and assert
-it.
+1. **Synchronizer** (`rtl/sync2.sv`): implement and test it.
+2. **Debouncer** (`rtl/debounce.sv`): implement it. Test it against the
+   bouncy button, including its exact timing and glitch rejection.
+3. **Edge detector** (`rtl/rise_detect.sv`): implement and test it.
+4. **Input stage** (`rtl/button_pipeline.sv`): compose the three, and show
+   with a test why the debouncer is needed.
+5. **Reset** (`board/m4_top.sv`): give the board a properly synchronized
+   reset.
 
-1. **Two-flop synchronizer** (`rtl/sync2.sv`, `tb/test_sync2.py`).
-   *Purpose:* the one CDC structure you must know by heart, and exact latency
-   checking.
-2. **Debouncer** (`rtl/debounce.sv`, `tb/test_debounce.py`).
-   *Purpose:* a counter used as a timer. Before coding, decide exactly how
-   many cycles after the input settles the output should change, then test
-   that number, plus glitch rejection in both directions.
-3. **Rising-edge detector** (`rtl/rise_detect.sv`, `tb/test_rise_detect.py`).
-   *Purpose:* turn levels into events, and decide between a combinational and
-   a registered output.
-4. **Compose them** (`rtl/button_pipeline.sv`, `tb/test_button_pipeline.py`).
-   *Purpose:* module hierarchy, and passing parameters down. The test also
-   shows in numbers what happens without the debouncer (`bypass=1`).
-5. **Synchronize the reset** (`board/m4_top.sv`).
-   *Purpose:* notice that the reset button is an asynchronous input too.
+## Running the testbench
+
+```
+make lint M=m4
+make test M=m4                 # or T=sync2, T=debounce, T=rise, T=pipeline
+make waves M=m4 T=debounce
+```
+
+`tb/bouncy.py` is complete test infrastructure:
+
+- `bouncy_press(sig, ...)` drives a push-button with random contact bounce
+  that isn't aligned to the clock.
+- `clean_press(sig)` is an ideal press with no bounce.
+- `PulseCounter(clk, sig)` records a signal every cycle in the background:
+  `.count`, `.rises`, `.falls`, `.history`.
+
+The debouncer and pipeline tests use `STABLE_CYCLES = 16`.
 
 ## Check yourself
 
@@ -85,7 +91,5 @@ make bit M=m4 && make program M=m4
 ```
 
 - **BTNC** (centre button): each press adds 1 to the binary count on LED0–LED15.
-- **SW0 = 1** bypasses the debouncer. Press the button a few times and watch
-  the count sometimes jump by more than one. How often depends on your
-  particular button.
+- **SW0 = 1** bypasses the debouncer.
 - **CPU_RESET** clears the count.

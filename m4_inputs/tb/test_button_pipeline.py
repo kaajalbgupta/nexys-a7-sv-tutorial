@@ -1,7 +1,7 @@
 """Tests for button_pipeline.sv (STABLE_CYCLES=16).
 
-Predict: 5 bouncy presses with bypass=0 -> how many press pulses? With
-bypass=1, roughly how many? Why can't you predict the bypass number exactly?
+Predict before running: how many press pulses do 5 bouncy presses give
+with bypass=0, and with bypass=1?
 """
 import random
 
@@ -30,10 +30,7 @@ async def bouncy_presses(dut):
     presses = PulseCounter(dut.clk, dut.press)
     for i in range(5):
         await bouncy_press(dut.btn_async, rng=random.Random(100 + i))
-    # TODO(task 4): assert exactly 5 presses. Then set bypass=1, do 5 more
-    # bouncy presses, and assert that the count went up by MORE than 5 (this
-    # documents why the debouncer exists). Print the number.
-    todo(f"check press count (got {presses.count})")
+    todo(f"task 4: check the press count, with and without bypass (got {presses.count})")
 
 
 def test_button_pipeline():

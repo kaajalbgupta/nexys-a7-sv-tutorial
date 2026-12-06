@@ -13,10 +13,9 @@ module m4_top (
     logic clk, rst;
     assign clk = CLK100MHZ;
 
-    // TODO(task 5): CPU_RESETN is asynchronous too. Pass it through a sync2
-    // before using it as the synchronous reset. (Hint: what is the reset
-    // value right after power-up, before the synchronizer has filled?)
+    // ---- placeholder (task 5): replace with a properly synchronized reset ----
     assign rst = ~CPU_RESETN;
+    // ---- end placeholder ----
 
     logic press, level;
     button_pipeline #(.STABLE_CYCLES(1_000_000)) u_btn (
