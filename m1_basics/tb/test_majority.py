@@ -1,19 +1,11 @@
 """cocotb test for majority.sv.
 
-Predict the waveform: if you apply all 8 input combinations in counting order
-(000, 001, ..., 111), how many separate pulses does y have, and where?
+Predict the waveform before running: apply all 8 input combinations in
+counting order. Where is y high?
 """
 import cocotb
 
 from tbhelpers import as_int, run_sim, settle, todo
-
-
-def model(a: int, b: int, c: int) -> int:
-    """TODO(task 4): the reference model, in plain Python. Note that writing it
-    differently from your RTL (e.g. by counting ones instead of a Boolean
-    expression) makes the test more likely to catch a mistake. Why?"""
-    todo("write model() in tb/test_majority.py")
-    return 0
 
 
 @cocotb.test()
@@ -25,9 +17,7 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
-    # TODO(task 4): loop over all 8 combinations, drive a, b, c, settle(), and
-    # compare dut.y against model(a, b, c).
-    todo("write exhaustive()")
+    todo("task 4: check all input combinations against a reference model")
 
 
 def test_majority():

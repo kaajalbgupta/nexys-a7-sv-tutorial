@@ -49,29 +49,34 @@ It also covers the two ways to test it:
 
 ## Tasks
 
-Run `make lint M=m1` and `make test M=m1` after each task. All tests start out
-failing. Some failures come from placeholder RTL, and some come from `todo()`
-calls in the testbench that mark checks you still have to write.
+1. **Switches to LEDs** (`rtl/sw_led.sv`). Implement it, and write a test
+   that would catch any wiring mistake.
+2. **Gates with `assign`** (`rtl/gates.sv`). Implement the six gates, and
+   check every output for every input combination.
+3. **Gates with `always_comb`** (`rtl/gates_comb.sv`). Implement the same
+   behaviour procedurally. The task 2 test runs against both versions.
+4. **Majority vote** (`rtl/majority.sv`). Implement it from its truth table,
+   and test it exhaustively against a Python reference model.
+5. **A traditional testbench** (`tb/tb_gates.sv`). Extend it to cover every
+   input combination, and make it self-checking.
+6. **Read your waveforms.** For each test, predict the waveform first (see
+   the prompt at the top of each test file), then compare it with
+   `make waves`.
 
-1. **Switches to LEDs** (`rtl/sw_led.sv`, `tb/test_sw_led.py`).
-   *Purpose:* the complete RTL → test → board loop with the simplest possible
-   design. Write the RTL, then write the walking-one and random test.
-2. **Gates with `assign`** (`rtl/gates.sv`, `tb/test_gates.py`).
-   *Purpose:* the bitwise operators, and writing a reference model in Python.
-   Fill in `expected()` and the checks in `truth_table()`.
-3. **Gates with `always_comb`** (`rtl/gates_comb.sv`).
-   *Purpose:* the procedural style you'll need from module 2 onwards. The same
-   test runs against both versions (`make test M=m1 T=gates`).
-4. **Majority vote** (`rtl/majority.sv`, `tb/test_majority.py`).
-   *Purpose:* go from a specification to a truth table, then to logic, then to
-   an exhaustive test. Write the Python model differently from the RTL.
-5. **A traditional testbench** (`tb/tb_gates.sv`, run with `make svtb M=m1`).
-   *Purpose:* see how `initial`, `#delay`, `$display`, and `$error` work.
-   Finish the loop and make the testbench self-checking. Then compare it with
-   your cocotb test: which one would you rather extend to 1000 random vectors?
-6. **Read your waveforms.** Run `make waves M=m1 T=gates` and
-   `make waves M=m1 T=svtb`. Before opening each one, write down what you
-   expect to see (each test file starts with a "predict the waveform" prompt).
+## Running the testbench
+
+```
+make lint M=m1                 # every rtl/ file and the board top, -Wall
+make test M=m1                 # all cocotb tests (T=gates, T=majority, ... to filter)
+make waves M=m1 T=gates        # newest waveform for that test
+make svtb M=m1                 # the plain SystemVerilog testbench (task 5)
+make waves M=m1 T=svtb
+```
+
+Every test starts out failing. A smoke check fails until your RTL is
+right, and each `todo("...")` call fails with `TODO(tb): ...` until you
+replace it with your own checks. Shared helpers (`settle`, `as_int`,
+`run_sim`, ...) are documented in `common/tb/tbhelpers.py`.
 
 ## Check yourself
 
@@ -95,7 +100,5 @@ make bit M=m1 && make program M=m1
 | SW8 = a, SW9 = b | LED8–LED13 = and, or, xor, nand, nor, not a (task 2) |
 | SW10–SW12 | LED14 = majority (task 4) |
 
-The board top `board/m1_top.sv` instantiates `gates`. To see the
-`always_comb` version on hardware, swap in `gates_comb` (and change
-`module.mk`). Open `build/m1_basics/vivado/utilization.rpt` for both versions:
-how many LUTs does each use?
+The board top `board/m1_top.sv` instantiates `gates`. To try `gates_comb`
+on hardware, swap it in (and update `BOARD_SRCS` in `module.mk`).

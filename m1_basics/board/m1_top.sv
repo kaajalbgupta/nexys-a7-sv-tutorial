@@ -1,8 +1,7 @@
-// Board wrapper for module 1 (complete: just pin plumbing).
-//   LED[7:0]  <- sw_led(SW[7:0])
+// Board wrapper for module 1.
+//   LED[7:0]   <- sw_led(SW[7:0])
 //   LED[8..13] <- gates(SW[8], SW[9]): and, or, xor, nand, nor, not a
-//   LED[14]   <- majority(SW[10], SW[11], SW[12])
-//   LED[15]   off
+//   LED[14]    <- majority(SW[10], SW[11], SW[12])
 module m1_top (
     input  logic [15:0] SW,
     output logic [15:0] LED

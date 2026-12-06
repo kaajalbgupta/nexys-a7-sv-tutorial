@@ -1,10 +1,8 @@
 """cocotb test for sw_led.sv.
 
-Predict the waveform: you'll drive sw with a few values. What should led look
-like at every instant? Is there any delay between sw changing and led changing?
+Predict the waveform before running: as sw changes, what does led do, and
+when?
 """
-import random
-
 import cocotb
 
 from tbhelpers import as_int, run_sim, settle, todo
@@ -19,13 +17,8 @@ async def smoke(dut):
 
 
 @cocotb.test()
-async def walking_one_and_random(dut):
-    # TODO(task 1): drive a "walking one" (only bit i set, for i in 0..7) and
-    # then ~20 random values (random.getrandbits(8)); check led after each.
-    # Why test a walking one specifically? What wiring bug would it catch that
-    # a single all-ones vector would not?
-    todo("write walking_one_and_random()")
-    random.seed(0)
+async def thorough(dut):
+    todo("task 1: test sw_led thoroughly")
 
 
 def test_sw_led():
