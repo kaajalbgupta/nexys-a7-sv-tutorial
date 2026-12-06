@@ -1,9 +1,8 @@
 """Tests for vga_timing.sv with a tiny screen so frames are short:
 H: ACTIVE 8, FP 2, SYNC 3, BP 1 (total 14)   V: ACTIVE 4, FP 1, SYNC 2, BP 1 (total 8)
 
-Predict the waveform BEFORE running: draw sx, de and hsync for two full lines
-with pix_en = 1 every cycle. Then draw sy and vsync for one frame. At which
-sx does hsync go low? At which sy does vsync go low?
+Predict the waveform before running: draw sx, de and hsync for two lines,
+and sy and vsync for one frame.
 """
 import os
 
@@ -56,14 +55,7 @@ async def timing_exact(dut):
     every = int(os.environ.get("PIX_EVERY", "1"))
     cocotb.start_soon(pix_en_driver(dut, every))
     px = await record_pixels(dut, 3 * H_TOTAL * V_TOTAL)
-    # TODO(task 1): from `px`, check every convention listed in vga_timing.sv:
-    #   - sx counts 0..H_TOTAL-1 and wraps; sy advances exactly when sx wraps
-    #   - de == (sx < H_ACTIVE and sy < V_ACTIVE)
-    #   - hsync low for exactly H_SYNC pixels per line, starting at the sx you
-    #     predicted; vsync low for exactly V_SYNC whole lines
-    #   - frame_start exactly once per frame, at (0, 0)
-    # Tip: write each check as a small function over the list; reuse them.
-    todo(f"check timing ({len(px)} pixels recorded; first: {px[0]})")
+    todo(f"task 1: check the timing conventions ({len(px)} pixels recorded)")
 
 
 @pytest.mark.parametrize("pix_every", [1, 4])

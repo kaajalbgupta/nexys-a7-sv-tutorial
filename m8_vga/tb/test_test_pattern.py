@@ -1,6 +1,6 @@
 """Tests for test_pattern.sv (combinational: drive sx/sy/de, read the colour).
 
-Predict: what colour is pixel sx = 79? sx = 80? sx = 639? What if de = 0?
+Predict before running: the colour at sx = 0, 79, 80, 639, and with de = 0.
 """
 import cocotb
 
@@ -23,12 +23,7 @@ async def smoke_first_bar_white(dut):
 
 @cocotb.test()
 async def bars_and_blanking(dut):
-    # TODO(task 2):
-    #   - write the expected (r, g, b) for each name in BARS
-    #   - check the first pixel, a middle pixel, and the last pixel of each bar
-    #     (why those three?)
-    #   - check that de = 0 gives black everywhere, e.g. at sx = 0 and sx = 700
-    todo("write bars_and_blanking()")
+    todo(f"task 2: test the bars ({', '.join(BARS)}) and blanking")
 
 
 def test_test_pattern():

@@ -4,8 +4,8 @@ The frame grabber turns the VGA signals into a PNG in the build directory, so
 you can LOOK at your output without a monitor. Each frame is 420,000 clock
 cycles; expect this test to take a minute or so.
 
-Predict before running: draw the colour bars, and mark where the square
-should be in frame 1 and frame 2 with vel = (+5, +3).
+Predict before running: where is the square in each captured frame with
+vel = (+5, +3)?
 """
 import cocotb
 
@@ -22,10 +22,8 @@ async def bars_frame(dut):
     path = png_path("bars.png")
     img.save(path)
     dut._log.info(f"saved {path}")
-    # TODO(task 4): check pixel colours with img.getpixel((x, y)), which
-    # returns 8-bit RGB (4-bit value * 17). Check one pixel in the middle of
-    # each bar, and the pixels at x = 79 and x = 80 on some row.
-    todo(f"check the colours in {path}")
+    # img.getpixel((x, y)) returns 8-bit RGB (the 4-bit value * 17).
+    todo(f"task 4: check the captured bars ({path})")
 
 
 @cocotb.test(timeout_time=400, timeout_unit="ms")
@@ -37,11 +35,7 @@ async def square_moves(dut):
     f2 = await capture_frame(dut)
     f1.save(png_path("square_1.png"))
     f2.save(png_path("square_2.png"))
-    # TODO(task 4): find the square in each frame (e.g. the bounding box of
-    # the pixels equal to the square colour: scan, or use PIL's
-    # Image.getbbox on a mask) and check it moved by exactly how much you
-    # predicted. Frames captured back-to-back are how many frames apart?
-    todo("find and compare the square positions")
+    todo("task 4: check the square's movement between the frames")
 
 
 def test_vga_demo():
