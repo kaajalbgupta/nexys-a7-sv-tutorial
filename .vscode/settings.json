@@ -1,0 +1,15 @@
+{
+  // Lint SystemVerilog with Verilator on open/save (extension: mshr-h.veriloghdl).
+  // Use VS Code's Remote-SSH from the Mac so this runs on the Ubuntu PC.
+  "verilog.linting.linter": "verilator",
+  "verilog.linting.path": "${userHome}/tools/oss-cad-suite/bin/",
+  "verilog.linting.verilator.runAtFileLocation": true,
+  // -y adds module search paths so a file that instantiates modules from rtl/
+  // (or from an earlier module, e.g. m6 reusing m2's decoder) still lints alone.
+  "verilog.linting.verilator.arguments": "-Wall --timing -Wno-DECLFILENAME -Wno-MULTITOP -y . -y ../rtl -y ../../m1_basics/rtl -y ../../m2_combinational/rtl -y ../../m3_sequential/rtl -y ../../m4_inputs/rtl -y ../../m5_fsm/rtl -y ../../m6_sevenseg/rtl -y ../../m7_uart/rtl -y ../../m8_vga/rtl -y ../../m9_spi_accel/rtl",
+  "files.associations": { "*.sv": "systemverilog", "*.svh": "systemverilog", "*.xdc": "tcl" },
+  "[systemverilog]": { "editor.tabSize": 4, "editor.insertSpaces": true },
+  "files.watcherExclude": { "**/build/**": true, "**/.venv/**": true },
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.analysis.extraPaths": ["${workspaceFolder}/common/tb"]
+}

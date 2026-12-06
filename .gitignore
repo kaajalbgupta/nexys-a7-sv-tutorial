@@ -1,0 +1,10 @@
+/build/
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.jou
+*.log
+*.str
+.Xil/
+results.xml

@@ -1,0 +1,212 @@
+# sv-tutorial: one Makefile for every module.
+#
+#   make help                      list targets
+#   make lint   M=m2               verilator --lint-only -Wall on rtl/ and board/
+#   make test   M=m2 [T=adder]     cocotb tests (pytest); T filters by name
+#   make waves  M=m2 [T=adder]     open the newest waveform in Surfer (or GTKWave)
+#   make svtb   M=m1               run the plain-SystemVerilog testbench (m1)
+#   make bit    M=m2               Vivado batch: synth, place, route, reports, bitstream
+#   make program M=m2              program the board with build/<module>/<top>.bit
+#   make remote M=m2 [TARGET=test] from the Mac: rsync this repo, run make over ssh
+#
+# M can be a prefix (m2) or a full directory name (m2_combinational) or an
+# example name (gray -> examples/gray).
+
+SHELL       := bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+
+ROOT            := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+TOOLS           ?= $(HOME)/tools
+OSS_CAD_SUITE   ?= $(TOOLS)/oss-cad-suite
+VIVADO_SETTINGS ?= $(TOOLS)/Xilinx/2026.2/Vivado/settings64.sh
+PART            ?= xc7a100tcsg324-1
+VENV            := $(ROOT)/.venv
+PY              := $(VENV)/bin/python
+
+# Make works without sourcing anything (important for `ssh ... bash -lc make`).
+# Only OSS CAD Suite's bin/ is added -- never its `environment` script, which
+# would replace Python with its own.
+export PATH := $(VENV)/bin:$(TOOLS)/bin:$(OSS_CAD_SUITE)/bin:$(PATH)
+
+# --------------------------------------------------------------------------
+# Module resolution: M=m2 -> /…/m2_combinational, M=gray -> /…/examples/gray
+# --------------------------------------------------------------------------
+ifdef M
+MDIR := $(patsubst %/,%,$(firstword $(wildcard $(ROOT)/$(M)/ $(ROOT)/$(M)_*/ $(ROOT)/examples/$(M)/)))
+ifeq ($(MDIR),)
+$(error No module matches M=$(M). Try one of: $(notdir $(wildcard $(ROOT)/m[0-9]*_*)) or an example in examples/)
+endif
+MNAME := $(notdir $(MDIR))
+BUILD := $(ROOT)/build/$(MNAME)
+RTL :=
+LINT_TOPS :=
+BOARD_TOP :=
+BOARD_SRCS :=
+XDC :=
+SVTB :=
+SVTB_TOP :=
+include $(MDIR)/module.mk
+abs = $(abspath $(addprefix $(MDIR)/,$(1)))
+RTL_ABS        := $(call abs,$(RTL))
+BOARD_SRCS_ABS := $(call abs,$(BOARD_SRCS))
+XDC_ABS        := $(call abs,$(XDC))
+SVTB_ABS       := $(call abs,$(SVTB))
+endif
+
+define need_m
+	@if [ -z "$(M)" ]; then echo "error: pass a module, e.g. make $@ M=m2"; exit 2; fi
+endef
+
+VERILATOR_LINT := verilator --lint-only -Wall --timing --quiet
+
+.PHONY: help
+help:
+	@sed -n '3,13p' $(ROOT)/Makefile | sed 's/^# \{0,1\}//'
+	@echo
+	@echo "Also: make setup | doctor | lint-all | test-all | term | hw-detect | remote-waves | clean"
+	@echo "Modules: $(notdir $(wildcard $(ROOT)/m[0-9]*_*))   examples: $(notdir $(wildcard $(ROOT)/examples/*))"
+
+# --------------------------------------------------------------------------
+# Setup and sanity checks
+# --------------------------------------------------------------------------
+.PHONY: setup doctor
+setup:
+	$(ROOT)/scripts/setup.sh
+
+doctor:
+	@echo "verilator : $$(verilator --version 2>&1 | head -1)"
+	@echo "python    : $$($(PY) --version 2>&1) ($(PY))"
+	@echo "cocotb    : $$($(PY) -c 'import cocotb; print(cocotb.__version__)' 2>&1)"
+	@echo "pytest    : $$($(PY) -m pytest --version 2>&1 | head -1)"
+	@echo "surfer    : $$(command -v surfer >/dev/null && surfer --version 2>&1 | head -1 || echo missing)"
+	@echo "gtkwave   : $$(command -v gtkwave || echo missing)"
+	@f=$$(ls $(TOOLS)/lz4/usr/include/lz4.h /usr/include/lz4.h 2>/dev/null | head -1 || true); echo "lz4.h     : $${f:-missing}"
+	@echo "vivado    : $$(source $(VIVADO_SETTINGS) >/dev/null 2>&1 && vivado -version 2>&1 | head -1 || echo missing)"
+	@echo "uart      : $$(ls /dev/serial/by-id/*Digilent*if01* 2>/dev/null || echo 'not found (board unplugged?)')"
+
+# --------------------------------------------------------------------------
+# Lint
+# --------------------------------------------------------------------------
+.PHONY: lint
+lint:
+	$(need_m)
+	@set -e; for t in $(LINT_TOPS); do \
+	  echo "== lint $(MNAME): $$t"; \
+	  $(VERILATOR_LINT) --top-module $$t $(RTL_ABS); \
+	done
+	@if [ -n "$(BOARD_TOP)" ]; then \
+	  echo "== lint $(MNAME): board/$(BOARD_TOP)"; \
+	  $(VERILATOR_LINT) --top-module $(BOARD_TOP) $(BOARD_SRCS_ABS); \
+	fi
+	@if [ -n "$(SVTB)" ]; then \
+	  echo "== lint $(MNAME): testbench $(SVTB_TOP)"; \
+	  $(VERILATOR_LINT) -Wno-UNUSEDSIGNAL --top-module $(SVTB_TOP) $(SVTB_ABS) $(RTL_ABS); \
+	fi
+	@echo "lint clean: $(MNAME)"
+
+# --------------------------------------------------------------------------
+# Simulation
+# --------------------------------------------------------------------------
+.PHONY: test svtb
+test:
+	$(need_m)
+	@test -x $(PY) || { echo "no venv: run 'make setup' first"; exit 2; }
+	cd $(ROOT) && $(PY) -m pytest $(MDIR)/tb $(if $(T),-k '$(T)') $(PYTEST_ARGS)
+
+svtb:
+	$(need_m)
+	@if [ -z "$(SVTB)" ]; then echo "$(MNAME) has no plain SystemVerilog testbench"; exit 2; fi
+	mkdir -p $(BUILD)/svtb
+	verilator --binary --timing --trace-fst -Wno-fatal --timescale 1ns/1ps \
+	  -Mdir $(BUILD)/svtb --top-module $(SVTB_TOP) -o $(SVTB_TOP) \
+	  $(SVTB_ABS) $(RTL_ABS) >$(BUILD)/svtb/build.log 2>&1 || { cat $(BUILD)/svtb/build.log; exit 1; }
+	cd $(BUILD)/svtb && ./$(SVTB_TOP)
+	@echo "waves: $(BUILD)/svtb/$(SVTB_TOP).fst"
+
+# --------------------------------------------------------------------------
+# Waveforms
+# --------------------------------------------------------------------------
+.PHONY: waves wavepath
+wavepath:
+	$(need_m)
+	@$(ROOT)/scripts/find_waves.sh $(BUILD) "$(T)"
+
+waves:
+	$(need_m)
+	@$(ROOT)/scripts/open_waves.sh "$$($(ROOT)/scripts/find_waves.sh $(BUILD) '$(T)')"
+
+# --------------------------------------------------------------------------
+# Vivado (non-project batch flow)
+# --------------------------------------------------------------------------
+.PHONY: bit program hw-detect
+bit:
+	$(need_m)
+	@if [ -z "$(BOARD_TOP)" ]; then echo "$(MNAME) has no board top"; exit 2; fi
+	mkdir -p $(BUILD)/vivado
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/vivado && \
+	  vivado -mode batch -nojournal -log vivado.log -notrace \
+	    -source $(ROOT)/scripts/build.tcl \
+	    -tclargs $(PART) $(BOARD_TOP) $(BUILD)/vivado $(XDC_ABS) $(BOARD_SRCS_ABS)
+
+# BIT=path overrides the bitstream; otherwise use the module's.
+program:
+	$(eval BITFILE := $(or $(BIT),$(if $(M),$(BUILD)/vivado/$(BOARD_TOP).bit)))
+	@if [ -z "$(BITFILE)" ] || [ ! -f "$(BITFILE)" ]; then echo "no bitstream '$(BITFILE)': run make bit M=... first (or pass BIT=...)"; exit 2; fi
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(ROOT)/build && \
+	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/program.tcl -tclargs $(BITFILE)
+
+hw-detect:
+	mkdir -p $(ROOT)/build
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(ROOT)/build && \
+	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/hw_detect.tcl
+
+# --------------------------------------------------------------------------
+# UART terminal (m7): the FT2232's second interface is the USB-UART bridge.
+# --------------------------------------------------------------------------
+UART_DEV ?= $(firstword $(wildcard /dev/serial/by-id/*Digilent*if01-port0))
+BAUD     ?= 115200
+.PHONY: term
+term:
+	@if [ -z "$(UART_DEV)" ]; then echo "board UART not found; pass UART_DEV=/dev/ttyUSBn"; exit 2; fi
+	@echo "Ctrl-] to quit"
+	$(PY) -m serial.tools.miniterm --raw $(UART_DEV) $(BAUD)
+
+# --------------------------------------------------------------------------
+# Remote use from the Mac (run these on the Mac, from its copy of the repo)
+# --------------------------------------------------------------------------
+REMOTE_HOST ?= <pc-host>
+REMOTE_DIR  ?= projects/sv-tutorial
+TARGET      ?= test
+RSYNC_EXCLUDES := --exclude .git/ --exclude build/ --exclude .venv/ --exclude __pycache__/ --exclude .pytest_cache/
+.PHONY: remote remote-sync remote-waves
+remote-sync:
+	rsync -az $(RSYNC_EXCLUDES) $(ROOT)/ $(REMOTE_HOST):$(REMOTE_DIR)/
+
+remote: remote-sync
+	ssh -t $(REMOTE_HOST) "bash -lc 'cd $(REMOTE_DIR) && make $(TARGET) $(if $(M),M=$(M)) $(if $(T),T=$(T))'"
+
+# Copy the newest waveform back and open it locally (Surfer runs on macOS too).
+remote-waves:
+	$(need_m)
+	@mkdir -p $(ROOT)/build/remote-waves
+	@f=$$(ssh $(REMOTE_HOST) "bash -lc 'cd $(REMOTE_DIR) && make -s --no-print-directory wavepath M=$(M) $(if $(T),T=$(T))'"); \
+	  echo "fetching $$f"; \
+	  dest=$(ROOT)/build/remote-waves/$(MNAME)-$$(basename $$(dirname $$f)).fst; \
+	  rsync -az "$(REMOTE_HOST):$$f" "$$dest"; \
+	  $(ROOT)/scripts/open_waves.sh "$$dest"
+
+# --------------------------------------------------------------------------
+# All modules at once
+# --------------------------------------------------------------------------
+MODULES := $(notdir $(wildcard $(ROOT)/m[0-9]*_*))
+.PHONY: lint-all test-all clean
+lint-all:
+	@for m in $(MODULES); do $(MAKE) --no-print-directory lint M=$$m || exit 1; done
+
+# Tests are expected to FAIL until you finish the RTL; this just runs them all.
+test-all:
+	@for m in $(MODULES); do echo "######## $$m"; $(MAKE) --no-print-directory test M=$$m PYTEST_ARGS=-q || true; done
+
+clean:
+	rm -rf $(ROOT)/build
