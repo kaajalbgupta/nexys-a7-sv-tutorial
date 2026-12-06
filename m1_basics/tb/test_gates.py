@@ -47,7 +47,6 @@ async def truth_table(dut):
         # as_int() and assert it equals exp[name]. Put a, b, the name, and both
         # values in the assertion message: you'll thank yourself later.
         todo("check every output in truth_table()")
-        del exp
 
 
 @pytest.mark.parametrize("top", ["gates", "gates_comb"])
