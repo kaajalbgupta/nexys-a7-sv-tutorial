@@ -1,7 +1,7 @@
 """Tests for prio_enc.sv.
 
-Predict the waveform: count req from 0 to 15. Sketch idx and valid. How many
-times does idx change? Which req values give idx = 3?
+Predict the waveform before running: count req from 0 to 15 and sketch idx
+and valid.
 """
 import cocotb
 
@@ -18,10 +18,7 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
-    # TODO(task 5): all 16 inputs. For req != 0 check idx and valid; for
-    # req == 0 check only valid (idx is "don't care", but as_int() still fails
-    # if it's X, and a latch could make it anything...).
-    todo("write exhaustive()")
+    todo("task 5: test the priority encoder")
 
 
 def test_prio_enc():

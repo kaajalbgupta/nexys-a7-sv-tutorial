@@ -1,11 +1,8 @@
-"""Tests for mux2.sv and mux4.sv, at two widths each.
+"""Tests for mux2.sv and mux4.sv, each at WIDTH 1 and 8.
 
-Predict the waveform: hold d0..d3 at four distinct constants and step sel
-through 0, 1, 2, 3, 0. Draw y. Now: what does y do at the instant sel changes?
-Does the simulator show any glitch? (Would real hardware?)
+Predict the waveform before running: hold the data inputs at distinct
+constants and step sel through every value. Draw y.
 """
-import random
-
 import cocotb
 import pytest
 
@@ -26,13 +23,8 @@ async def smoke(dut):
 
 
 @cocotb.test()
-async def random_selects(dut):
-    # TODO(task 2): ~100 iterations: random data on every d input
-    # (random.getrandbits(len(dut.y))), random sel, check y.
-    # The same test runs for mux2 and mux4: use hasattr(dut, "d2") to tell
-    # them apart, or collect the inputs in a list [dut.d0, dut.d1, ...].
-    todo("write random_selects()")
-    random.seed(1)
+async def selects(dut):
+    todo("task 2: test the mux (this test runs for both mux2 and mux4)")
 
 
 @pytest.mark.parametrize("top", ["mux2", "mux4"])

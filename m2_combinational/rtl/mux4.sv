@@ -1,4 +1,4 @@
-// Task 2b: a 4:1 multiplexer using `case` inside `always_comb`.
+// mux4: y = d<sel>. Write it with a case statement in always_comb.
 module mux4 #(
     parameter int WIDTH = 8
 ) (
@@ -9,17 +9,9 @@ module mux4 #(
     input  logic [WIDTH-1:0] d3,
     output logic [WIDTH-1:0] y
 );
-    always_comb begin
-        // TODO(task 2b): a `case (sel)` with one branch per input.
-        // Question: sel is 2 bits, so there are exactly 4 cases. Does your
-        // case still need a `default`? What does lint say either way? (Task 5
-        // explains why this matters.)
-
-        // ---- placeholder: delete once you write the real logic ----
-        y = '0;
-    end
-
-    // ---- placeholder: delete once you use the inputs ----
+    // ---- placeholder: replace this block with your design ----
+    assign y = '0;
     logic unused_inputs;
     assign unused_inputs = &{1'b0, sel, d0, d1, d2, d3};
+    // ---- end placeholder ----
 endmodule

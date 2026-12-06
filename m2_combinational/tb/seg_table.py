@@ -1,8 +1,7 @@
 """Expected 7-segment patterns, shared by module 2's and module 6's tests.
 
-TODO(task 4): fill in SEG_N. Each value is the ACTIVE-LOW 7-bit pattern for
-seg_n (bit 0 = a ... bit 6 = g). Write them in binary as 0b_gfe_dcba so each
-digit is easy to check against the segment drawing in seven_seg_decoder.sv.
+TODO(task 4): fill in SEG_N: hex digit -> the ACTIVE-LOW 7-bit seg_n
+pattern (bit 0 = segment a ... bit 6 = segment g).
 
 To see what you've written, run from the repo root:
 

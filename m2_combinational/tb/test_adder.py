@@ -1,11 +1,8 @@
-"""Tests for adder.sv at several widths.
+"""Tests for adder.sv at WIDTH 4, 8 and 16.
 
-Predict the waveform: with WIDTH=4, drive a=0xF, b=0x1, cin=0. What are sum
-and cout? Now cin=1. Write both down, then check in `make waves M=m2 T=WIDTH4`.
+Predict the waveform before running: with WIDTH=4, a=0xF, b=0x1, what are
+sum and cout for cin=0 and for cin=1?
 """
-import itertools
-import random
-
 import cocotb
 import pytest
 
@@ -20,22 +17,8 @@ async def smoke(dut):
 
 
 @cocotb.test()
-async def exhaustive_or_random(dut):
-    width = len(dut.a)
-    if width <= 4:
-        vectors = itertools.product(range(2**width), range(2**width), [0, 1])
-    else:
-        random.seed(width)
-        # TODO(task 3): random vectors are good, but which *specific* vectors
-        # would you add by hand? Think about where carries are hardest.
-        vectors = [(random.getrandbits(width), random.getrandbits(width),
-                    random.getrandbits(1)) for _ in range(500)]
-    for a, b, cin in vectors:
-        dut.a.value, dut.b.value, dut.cin.value = a, b, cin
-        await settle()
-        # TODO(task 3): compute the expected sum and cout from a + b + cin
-        # with Python ints, and assert both.
-        todo("check sum and cout in exhaustive_or_random()")
+async def arithmetic(dut):
+    todo(f"task 3: test the adder (WIDTH={len(dut.a)})")
 
 
 @pytest.mark.parametrize("width", [4, 8, 16])

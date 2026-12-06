@@ -62,27 +62,35 @@ mismatches; treat those warnings as bugs.
 
 ## Tasks
 
-1. **Bit tricks** (`rtl/bit_tricks.sv`, `tb/test_bit_tricks.py`).
-   *Purpose:* get fluent with widths, slices, `{}` and `{n{}}`. Write a Python
-   model and test all 256 inputs.
-2. **Multiplexers** (`rtl/mux2.sv`, `rtl/mux4.sv`, `tb/test_mux.py`).
-   *Purpose:* compare `?:` with `case`, and use parameters. The test runs each
-   mux at WIDTH 1 and 8.
-3. **Parameterized adder** (`rtl/adder.sv`, `tb/test_adder.py`).
-   *Purpose:* write the adder both behaviourally (`+`) and structurally
-   (chained full adders); exhaustive vs random testing; choosing directed
-   corner cases.
-4. **7-segment decoder** (`rtl/seven_seg_decoder.sv`, `tb/seg_table.py`).
-   *Purpose:* a lookup table in hardware, and active-low outputs. Fill in
-   `SEG_N` with your expected patterns. Failures are drawn as ASCII digits.
-   Module 6 reuses both the RTL and this table.
-5. **Latches on purpose** (`rtl/prio_enc.sv`, `tb/test_prio_enc.py`).
-   *Purpose:* recognise latch inference in lint and in Vivado, and learn the
-   two habits that prevent it.
-6. **Build it.** Run `make bit M=m2`. Open
-   `build/m2_combinational/vivado/utilization.rpt` and `timing_summary.rpt`.
-   How many LUTs does the 8-bit adder use? Does it use any CARRY4 cells? Why
-   does the timing report say there's nothing to time?
+1. **Bit tricks** (`rtl/bit_tricks.sv`). Implement every output and test all
+   256 inputs against a Python model.
+2. **Multiplexers** (`rtl/mux2.sv`, `rtl/mux4.sv`). Implement both, and test
+   them at both widths.
+3. **Parameterized adder** (`rtl/adder.sv`). Implement it two ways:
+   behaviourally (`+`) and structurally (chained full adders). Test it at
+   every width, and compare the two versions' utilization after `make bit`.
+4. **7-segment decoder** (`rtl/seven_seg_decoder.sv`). Implement it, and
+   fill in `SEG_N` in `tb/seg_table.py`. Module 6 reuses both.
+5. **Latches** (`rtl/prio_enc.sv`). Implement and test the priority encoder.
+   Then break it so it infers a latch, and observe what `make lint` and a
+   Vivado build report. Do the Vivado build by temporarily instantiating it in
+   `board/m2_top.sv` and adding it to `BOARD_SRCS` in `module.mk`. Then fix
+   it again.
+6. **Build it.** Run `make bit M=m2` and read the utilization and timing
+   reports.
+
+## Running the testbench
+
+```
+make lint M=m2
+make test M=m2                 # or T=adder, T=mux, T=seven, T=prio, T=bit_tricks
+make waves M=m2 T=adder        # add e.g. T=WIDTH16 to pick one parameter set
+.venv/bin/python m2_combinational/tb/seg_table.py   # draws your SEG_N table
+```
+
+The mux and adder tests run once per parameter set (WIDTH 1/8 and 4/8/16).
+Each set gets its own build directory and waveform. Failures in the 7-segment
+test are drawn as ASCII digits in the log.
 
 ## Check yourself
 
