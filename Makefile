@@ -180,12 +180,16 @@ term:
 # --------------------------------------------------------------------------
 # Remote use from the Mac (run these on the Mac, from its copy of the repo)
 # --------------------------------------------------------------------------
-REMOTE_HOST ?= <pc-host>
+# Put your PC's ssh host name in local.mk (untracked), e.g.
+#   REMOTE_HOST := my-pc
+-include $(ROOT)/local.mk
+REMOTE_HOST ?=
 REMOTE_DIR  ?= projects/sv-tutorial
 TARGET      ?= test
 RSYNC_EXCLUDES := --exclude .git/ --exclude build/ --exclude .venv/ --exclude __pycache__/ --exclude .pytest_cache/
 .PHONY: remote remote-sync remote-waves
 remote-sync:
+	@if [ -z "$(REMOTE_HOST)" ]; then echo "set REMOTE_HOST in local.mk or on the command line"; exit 2; fi
 	rsync -az $(RSYNC_EXCLUDES) $(ROOT)/ $(REMOTE_HOST):$(REMOTE_DIR)/
 
 remote: remote-sync

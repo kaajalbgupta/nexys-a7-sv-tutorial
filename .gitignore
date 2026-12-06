@@ -8,3 +8,4 @@ __pycache__/
 *.str
 .Xil/
 results.xml
+local.mk

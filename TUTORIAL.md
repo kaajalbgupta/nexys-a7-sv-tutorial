@@ -131,8 +131,15 @@ make remote M=m7 TARGET=term      # interactive UART terminal over ssh -t
 make remote-waves M=m3 T=counter  # copy the newest FST back and open it in Surfer on the Mac
 ```
 
-`make remote` runs `ssh <pc-host> "bash -lc 'cd projects/sv-tutorial && make …'"`
-over Tailscale. Override with `REMOTE_HOST=` and `REMOTE_DIR=`.
+First, on the Mac, create `local.mk` in the repo root (it's git-ignored) with
+your PC's ssh host name:
+
+```
+REMOTE_HOST := <pc-host>
+```
+
+`make remote` then runs `ssh <pc-host> "bash -lc 'cd projects/sv-tutorial && make …'"`.
+`REMOTE_DIR` (default `projects/sv-tutorial`) can be overridden the same way.
 
 The rsync copies the Mac's working tree to the PC. It skips `.git`, `build`
 and `.venv`, and it doesn't delete anything. So treat **one side as the
