@@ -156,13 +156,16 @@ def run_sim(test_file: str,
             parameters: Mapping[str, Any] | None = None,
             defines: Mapping[str, Any] | None = None,
             testcase: str | None = None,
-            timescale: tuple[str, str] = ("1ns", "1ps")) -> None:
+            timescale: tuple[str, str] = ("1ns", "1ps"),
+            env: Mapping[str, Any] | None = None) -> None:
     """Build `sources` with Verilator and run the cocotb tests in `test_file`.
 
     test_file : pass __file__ from the tb/test_*.py file.
     toplevel  : the SystemVerilog module to simulate.
     sources   : paths relative to the module directory (e.g. "rtl/adder.sv").
     parameters: SystemVerilog parameter overrides, e.g. {"WIDTH": 8}.
+    env       : extra environment variables for the cocotb test (read them
+                with os.environ); also part of the build-directory name.
     """
     from cocotb_tools.runner import get_runner
 
@@ -175,7 +178,7 @@ def run_sim(test_file: str,
         if not s.exists():
             raise FileNotFoundError(f"source not found: {s}")
 
-    sim_dir = ROOT / "build" / module_name / "sim" / test_path.stem / (toplevel + _tag(parameters))
+    sim_dir = ROOT / "build" / module_name / "sim" / test_path.stem / (toplevel + _tag(parameters) + _tag(env))
     sim_dir.mkdir(parents=True, exist_ok=True)
     waves = sim_dir / "waves.fst"
 
@@ -218,6 +221,7 @@ def run_sim(test_file: str,
                 "PYTHONPATH": os.pathsep.join(
                     [str(COMMON_TB), str(tb_dir), os.environ.get("PYTHONPATH", "")]
                 ),
+                **{k: str(v) for k, v in (env or {}).items()},
             },
         )
     except SystemExit:
