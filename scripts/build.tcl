@@ -37,7 +37,8 @@ report_drc            -file $outdir/drc.rpt
 report_methodology    -file $outdir/methodology.rpt
 
 # --- Summary -----------------------------------------------------------------
-set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
+set worst [get_timing_paths -max_paths 1 -nworst 1 -setup]
+set wns [expr {[llength $worst] ? [get_property SLACK $worst] : ""}]
 set luts [llength [get_cells -hier -filter {PRIMITIVE_GROUP == LUT}]]
 set ffs  [llength [get_cells -hier -filter {PRIMITIVE_GROUP == FLOP_LATCH && PRIMITIVE_SUBGROUP == flop}]]
 set latches [llength [get_cells -hier -filter {PRIMITIVE_SUBGROUP == latch}]]
