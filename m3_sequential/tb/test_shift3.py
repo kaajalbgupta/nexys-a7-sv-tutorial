@@ -1,9 +1,8 @@
 """Tests for shift3.sv: nonblocking vs blocking assignments.
 
-Predict the waveform BEFORE running: drive d=1 for exactly one cycle, then 0.
-Draw d, s1, s2, s3 (q_nb), and b1, b2, b3 (q_blk) for six cycles. Then
-`make waves M=m3 T=shift3` and add the internal signals (expand the shift3
-scope in Surfer). Where does q_blk differ from your drawing, and why?
+Predict the waveform before running: drive d=1 for exactly one cycle, then 0.
+Draw every stage of both shift registers for six cycles, then compare with
+`make waves M=m3 T=shift3` (expand the shift3 scope for internal signals).
 """
 import cocotb
 
@@ -39,10 +38,7 @@ async def blocking_behaviour(dut):
     await setup_clocked(dut, rst=None)
     await mid_cycle(dut.clk, 4)
     _, blk = await pulse_and_record(dut)
-    # TODO(task 2): write down what you *observed* for q_blk as an assertion,
-    # e.g. assert blk == [...]. A test that documents surprising behaviour is
-    # still a useful test. Then explain the result in one sentence in a comment.
-    todo(f"assert what q_blk actually does (it was {blk})")
+    todo(f"task 2: assert and explain what q_blk does (it was {blk})")
 
 
 def test_shift3():

@@ -1,7 +1,7 @@
 """Tests for strobe_gen.sv with small DIV values.
 
-Predict the waveform: DIV=5. Draw clk and tick for 15 cycles after reset.
-How wide is each tick pulse? How far apart are their rising edges?
+Predict the waveform before running: DIV=5. Draw clk and tick for 15
+cycles after reset.
 """
 import cocotb
 import pytest
@@ -32,11 +32,7 @@ async def spacing_and_width(dut):
     div = int(dut.DIV.value)
     await setup_clocked(dut)
     hits = await tick_cycles(dut, 10 * div)
-    # TODO(task 4): assert that
-    #   - consecutive ticks are exactly `div` cycles apart
-    #   - the first tick is where you decided it should be after reset
-    #   - (for div > 1) tick is never high two cycles in a row
-    todo(f"check spacing (tick seen at cycles {hits[:4]}...)")
+    todo(f"task 4: test the tick timing (ticks at cycles {hits[:4]}...)")
 
 
 @pytest.mark.parametrize("div", [1, 2, 5, 16])

@@ -54,24 +54,30 @@ pulse every N cycles that tells logic "act now".
 
 ## Tasks
 
-The testbench timing rule is in `common/tb/tbhelpers.py` under `mid_cycle`:
-tests drive inputs and read outputs at the *falling* edge, so each check is
-one rising edge after the input changed.
+1. **Register** (`rtl/reg_en.sv`). Implement it, and test hold, load and
+   reset.
+2. **Blocking vs nonblocking** (`rtl/shift3.sv`). Implement both versions,
+   explain the difference you see in the waveform, then delete the blocking
+   one.
+3. **Counter** (`rtl/counter.sv`). Implement and test it.
+4. **Clock-enable generator** (`rtl/strobe_gen.sv`). Implement it and test
+   the exact tick timing at every DIV the test runs.
+5. **1 Hz toggle** (`board/m3_top.sv`). Make LED1 toggle once per second.
 
-1. **Register with reset and enable** (`rtl/reg_en.sv`, `tb/test_reg_en.py`).
-   *Purpose:* write the `always_ff` template that you'll use for every
-   register from here on.
-2. **Blocking vs nonblocking** (`rtl/shift3.sv`, `tb/test_shift3.py`).
-   *Purpose:* see in a waveform why registers use `<=`. Predict, run,
-   explain, then delete the blocking version.
-3. **Counter** (`rtl/counter.sv`, `tb/test_counter.py`).
-   *Purpose:* state plus next-state logic, and a Python model checked every
-   cycle.
-4. **Clock-enable generator** (`rtl/strobe_gen.sv`, `tb/test_strobe_gen.py`).
-   *Purpose:* the right way to slow things down. It's tested at DIV = 1, 2, 5,
-   and 16. The edge cases (DIV=1) are where the bugs hide.
-5. **1 Hz toggle** (`board/m3_top.sv`).
-   *Purpose:* use a clock enable in practice. The board top's LED1 has a TODO.
+## Running the testbench
+
+```
+make lint M=m3
+make test M=m3                 # or T=reg_en, T=shift3, T=counter, T=strobe
+make waves M=m3 T=strobe_gen-DIV5
+```
+
+Clocked tests follow one timing rule: inputs are driven and outputs are read
+at the falling edge (`mid_cycle` in `common/tb/tbhelpers.py`), so each
+check is one rising edge after the stimulus. `setup_clocked(dut)` starts the
+100 MHz clock and applies reset. The tests use small parameters (counter
+WIDTH 4; strobe_gen DIV 1, 2, 5, 16) so interesting behaviour happens within
+a few cycles.
 
 ## Check yourself
 
@@ -88,12 +94,10 @@ one rising edge after the input changed.
 make bit M=m3 && make program M=m3
 ```
 
-- **LED0** blinks (bit 26 of a 100 MHz counter). Work out how often it should
-  toggle before you look.
+- **LED0** blinks (bit 26 of a free-running counter).
 - **LED8–LED15** count seconds in binary.
 - **LED1** toggles at 1 Hz once task 5 is done.
 - **CPU_RESET** (the red button) restarts everything.
 
-After `make bit`, open `timing_summary.rpt`. Now that there's a clock, there's
-a WNS (worst negative slack). How much slack does a 27-bit counter have at
-100 MHz?
+After `make bit`, `timing_summary.rpt` now reports a WNS (worst negative
+slack) for the 100 MHz clock.

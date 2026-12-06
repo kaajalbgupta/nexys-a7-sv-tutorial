@@ -10,12 +10,10 @@ module m3_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    // The reset button is active-low and asynchronous to clk. Using it
-    // directly as a synchronous reset is good enough for now; module 4
-    // explains the risk and how to fix it.
+    // CPU_RESETN is active-low and asynchronous to clk (module 4 revisits this).
     assign rst = ~CPU_RESETN;
 
-    // Blinky: bit 26 of a counter at 100 MHz toggles every 2^26 / 100e6 s.
+    // Blinky: the top bit of a free-running counter.
     logic [26:0] free_count;
     counter #(.WIDTH(27)) u_free (.clk, .rst, .en(1'b1), .count(free_count));
     assign LED[0] = free_count[26];
@@ -24,14 +22,14 @@ module m3_top (
     logic tick_1hz;
     strobe_gen #(.DIV(100_000_000)) u_1hz (.clk, .rst, .tick(tick_1hz));
 
-    // Seconds counter: same counter module, slowed down by the enable.
+    // Seconds counter.
     counter #(.WIDTH(8)) u_seconds (.clk, .rst, .en(tick_1hz), .count(LED[15:8]));
 
-    // TODO(task 5): make LED[1] toggle once per second. You need one
-    // flip-flop and tick_1hz. Notice you're not making a 1 Hz *clock*.
-    assign LED[1] = 1'b0;          // placeholder: replace this line
-    logic unused_tick;             // placeholder: delete once tick_1hz drives LED[1]
+    // ---- placeholder (task 5): replace with LED[1] toggling once per second ----
+    assign LED[1] = 1'b0;
+    logic unused_tick;
     assign unused_tick = tick_1hz;
+    // ---- end placeholder ----
 
     assign LED[7:2] = '0;
 
