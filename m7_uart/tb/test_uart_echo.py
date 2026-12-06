@@ -1,7 +1,7 @@
 """Tests for uart_echo.sv with CLKS_PER_BIT=8.
 
-Predict: the tb sends "Hi" back-to-back. How long after the end of the 'H'
-stop bit does the echoed 'H' start on tx? Could the second byte be lost?
+Predict before running: the tb sends "Hi". When does each echoed byte
+start on tx?
 """
 import cocotb
 from cocotb.triggers import Timer
@@ -30,10 +30,7 @@ async def back_to_back(dut):
     dut.rx.value = 1
     await setup_clocked(dut)
     mon = UartMonitor(dut.tx, BIT_NS)
-    # TODO(task 3): send a 64-byte message with NO gap between frames and
-    # check the echo is complete. If bytes go missing, find out why in the
-    # waves (`make waves M=m7 T=echo`) before changing anything.
-    todo(f"write back_to_back() (echo so far {bytes(mon.bytes)!r})")
+    todo(f"task 3: test echo with back-to-back frames (echo so far {bytes(mon.bytes)!r})")
     await Timer(1, unit="ns")
 
 

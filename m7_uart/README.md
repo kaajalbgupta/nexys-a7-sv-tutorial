@@ -3,24 +3,16 @@
 ## Why
 
 A UART is the simplest way for your FPGA to talk to a computer. There's no
-shared clock: both sides agree on a bit rate (115200 baud here). The
-transmitter sends a start bit, 8 data bits LSB first, and a stop bit. The
-receiver recovers the timing from the falling edge of the start bit. The
-Nexys A7's second FT2232 channel is a USB-UART bridge, so you'll be typing
-into your design from a terminal by the end of the module.
+shared clock: both sides agree on a bit rate (115200 baud here). Each frame
+is a start bit, 8 data bits LSB first, and a stop bit. The Nexys A7's second
+FT2232 channel is a USB-UART bridge, so you'll be typing into your design
+from a terminal by the end of the module.
 
-It pulls together everything so far:
+New here is the **valid/ready handshake** between modules. You'll use this
+pattern everywhere from now on, including in the CPU project.
 
-- an FSM (module 5)
-- counters as timers (module 3)
-- a shift register
-- a synchronizer for the incoming line (module 4)
-- a **valid/ready handshake** between modules. You'll use this pattern
-  everywhere from now on, including in the CPU project.
-
-The receiver is the instructive half. You have to decide *where* to sample
-each bit, and you'll measure how much baud-rate mismatch your design
-tolerates.
+The receiver is the instructive half: it has to recover the sender's timing
+from the data itself.
 
 ## Read / Watch
 
@@ -42,38 +34,40 @@ tolerates.
 
 ## Tasks
 
-The tests run at `CLKS_PER_BIT = 8` so a frame is 80 clock cycles. The board
-uses 868. `tb/uart_model.py` is a complete bit-level UART:
+1. **Transmitter** (`rtl/uart_tx.sv`): implement it and prove it with tests.
+2. **Receiver** (`rtl/uart_rx.sv`): implement it and prove it with tests.
+   Find out how much baud-rate error it tolerates.
+3. **Echo** (`rtl/uart_echo.sv`): meet its spec, including back-to-back
+   frames.
+4. **Stretch:** make the echo robust against a sender whose clock is
+   slightly fast.
 
-- `uart_send` drives a frame
-- `uart_recv` decodes one frame
-- `UartMonitor` decodes a line in the background
+## Running the testbench
 
-1. **Transmitter** (`rtl/uart_tx.sv`, `tb/test_uart_tx.py`).
-   *Purpose:* an FSM, timers, a shift register, and a valid/ready handshake.
-   Verify all 256 bytes back-to-back, and that changing `data` mid-frame
-   doesn't corrupt anything.
-2. **Receiver** (`rtl/uart_rx.sv`, `tb/test_uart_rx.py`).
-   *Purpose:* recover timing from the data itself, and reject glitches and
-   bad frames. Measure your receiver's baud-error tolerance with the `skew`
-   argument and compare it with your back-of-envelope estimate.
-3. **Echo** (`rtl/uart_echo.sv`, `tb/test_uart_echo.py`).
-   *Purpose:* compose two modules with a handshake. Expect the back-to-back
-   test to fail the first time you wire `rx` straight into `tx`. Before
-   fixing anything, look at the waves around a lost byte: when does `rx`
-   say "valid", and is `tx` ready at that moment? One register's worth of
-   buffering is enough when both sides run at the same nominal rate. Can you
-   see why?
-4. **Stretch: a FIFO.** Replace the single buffer with a small FIFO, as in
-   ZipCPU lesson 10. When does a 1-byte buffer stop being enough? (Think
-   about a PC whose baud clock is 1% fast.)
+```
+make lint M=m7
+make test M=m7                 # or T=tx, T=rx, T=echo
+make waves M=m7 T=echo
+```
+
+The tests use `CLKS_PER_BIT = 8` (an 80 ns bit at the 10 ns test clock).
+`tb/uart_model.py` is a complete bit-level UART:
+
+- `uart_send` / `uart_send_bytes` drive frames onto a line. `skew=1.02`
+  sends 2% slow.
+- `uart_recv` decodes one frame.
+- `UartMonitor(line, bit_ns)` decodes everything on a line in the
+  background (`.bytes`, `.errors`).
+
+`tb/bytes_collector.py` collects `uart_rx`'s `valid`/`data`/`frame_err`
+outputs. Every cocotb test has a 2 ms simulated-time limit, so a design that
+never responds fails instead of hanging.
 
 ## Check yourself
 
-- Why does the receiver sample in the middle of each bit? What baud-rate
-  error does that let you tolerate across a 10-bit frame?
-- `rx` passes through a synchronizer, which delays it by 2 cycles. Does that
-  shift where you sample? Does it matter at 868 clocks per bit?
+- Where in each bit does your receiver sample, and what baud-rate error does
+  that let it tolerate across a 10-bit frame?
+- How does your receiver deal with `rx` being asynchronous?
 - In a valid/ready handshake, who is allowed to wait for whom? What goes wrong
   if `valid` is allowed to depend combinationally on `ready` *and* vice versa?
 
