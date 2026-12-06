@@ -28,6 +28,11 @@ PY              := $(VENV)/bin/python
 # Only OSS CAD Suite's bin/ is added -- never its `environment` script, which
 # would replace Python with its own.
 export PATH := $(VENV)/bin:$(TOOLS)/bin:$(OSS_CAD_SUITE)/bin:$(PATH)
+# Verilator's FST writer #includes <lz4.h>; scripts/install_tools.sh unpacks the
+# header into ~/tools/lz4 (Ubuntu only ships the runtime library by default).
+LZ4_PREFIX ?= $(TOOLS)/lz4/usr
+export CPATH        := $(LZ4_PREFIX)/include$(if $(CPATH),:$(CPATH))
+export LIBRARY_PATH := $(LZ4_PREFIX)/lib/x86_64-linux-gnu$(if $(LIBRARY_PATH),:$(LIBRARY_PATH))
 
 # --------------------------------------------------------------------------
 # Module resolution: M=m2 -> /…/m2_combinational, M=gray -> /…/examples/gray
