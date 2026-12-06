@@ -52,26 +52,31 @@ You'll build one of each and see the difference in the waveform.
 
 ## Tasks
 
-1. **Moore traffic light** (`rtl/traffic_light.sv`, `tb/test_traffic_light.py`).
-   *Purpose:* write the three-part FSM idiom (state register, next state,
-   outputs) with an enum and a timer. Before coding, draw the state diagram
-   on paper: bubbles, arrows, and the condition on each arrow.
-2. **A Mealy output** (`walk`).
-   *Purpose:* feel the difference between Moore and Mealy outputs. The test
-   checks that `walk` responds to `ped` *without* waiting for a clock edge.
-3. **PWM dimmer** (`rtl/pwm.sv`, `tb/test_pwm.py`).
-   *Purpose:* a counter plus a comparator, which is the simplest "analog"
-   output. On the board, the RGB LEDs at full brightness are unpleasant.
-4. **Stretch: make the pedestrian request Moore.** Latch a press of the
-   button into a "request" register. When a request is pending, extend the
-   next all-red phase with a `WALK` state of its own, where `walk` is a Moore
-   output. Extend the tests to match. Which version would you rather put in a
-   real crossing, and why?
+1. **Traffic light** (`rtl/traffic_light.sv`): implement the Moore part as
+   an enum-based state machine, and test the full sequence.
+2. **Walk** (same file): add the Mealy `walk` output, and test that it
+   reacts to `ped` without waiting for a clock edge.
+3. **PWM** (`rtl/pwm.sv`): implement and test it.
+4. **Stretch:** make the pedestrian request a latched, Moore-style feature
+   with its own state, and update the tests.
+
+## Running the testbench
+
+```
+make lint M=m5
+make test M=m5                 # or T=traffic, T=pwm
+make waves M=m5 T=traffic
+```
+
+The traffic-light test uses GREEN=3, YELLOW=1, ALL_RED=1 ticks.
+`tick_driver` pulses `tick` every 4 clock cycles, `lights(dut)` returns the
+two lights as letters (e.g. `"GR"`), and `record(dut, n)` samples them once
+per tick for n ticks. The PWM test uses WIDTH=4.
 
 ## Check yourself
 
-- Why does the FSM need two separate "both red" states, when the outputs are
-  identical in both?
+- How many states does your FSM have? Could it have fewer and still meet
+  the spec?
 - If `ped` glitched for 1 ns in the middle of a cycle, which output could
   show the glitch, `walk` or `ns_rgb`? Why?
 - What would Vivado infer if your output `case` forgot one state and had no

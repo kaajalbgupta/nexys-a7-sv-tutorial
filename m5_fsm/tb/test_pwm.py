@@ -1,6 +1,7 @@
 """Tests for pwm.sv (WIDTH=4, so the period is 16 cycles).
 
-Predict the waveform: duty = 0, 1, 8, 15, each held for two periods. Draw out.
+Predict the waveform before running: duty = 0, 1, 8, 15, each held for two
+periods. Draw out.
 """
 import cocotb
 import pytest
@@ -31,10 +32,7 @@ async def every_duty(dut):
     period = 2 ** len(dut.duty)
     dut.duty.value = 0
     await setup_clocked(dut)
-    # TODO(task 3): for every duty value 0..period-1, set duty, skip one period
-    # (why?), then measure high_cycles over exactly one period and assert it
-    # equals duty.
-    todo(f"write every_duty() (period {period})")
+    todo(f"task 3: test every duty value (period {period})")
 
 
 @pytest.mark.parametrize("width", [4])

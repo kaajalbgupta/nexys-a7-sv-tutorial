@@ -1,10 +1,8 @@
 """Tests for traffic_light.sv, with GREEN=3, YELLOW=1, ALL_RED=1 ticks and a
 tick every 4 clock cycles (tick_driver below, complete).
 
-Predict the waveform BEFORE running: draw the state (as names) and ns/ew colors
-for the first 12 ticks after reset. Mark where walk can go high if ped is held
-the whole time. Then `make waves M=m5 T=traffic`: Surfer shows enum states by
-value; can you match them to your names?
+Predict the waveform before running: draw the state and the ns/ew colours
+for the first 12 ticks after reset, and where walk is high if ped is held.
 """
 import cocotb
 from cocotb.triggers import FallingEdge
@@ -53,11 +51,7 @@ async def full_cycle(dut):
     await setup_clocked(dut)
     cocotb.start_soon(tick_driver(dut))
     seen = await record(dut, 24)
-    # TODO(task 1): build the expected list of 24 entries from the parameters
-    # (GREEN=3, YELLOW=1, ALL_RED=1: e.g. ["GR"] * 3 + ...) and compare.
-    # If it's off by one somewhere, look at the waves: is it your RTL or your
-    # model that's wrong? Then decide which one should change.
-    todo(f"compare against the expected sequence; saw {''.join(s[0] + s[1] + ' ' for s in seen)}")
+    todo(f"task 1: check the sequence; saw {' '.join(seen)}")
 
 
 @cocotb.test()
@@ -66,13 +60,7 @@ async def walk_is_mealy(dut):
     dut.ped.value = 0
     await setup_clocked(dut)
     cocotb.start_soon(tick_driver(dut))
-    # TODO(task 2): show that walk depends on ped *within* a state:
-    #   - wait until lights() == "RR"
-    #   - with ped = 0, walk must be 0
-    #   - set ped = 1, and without waiting for a clock edge (use settle()
-    #     from tbhelpers), walk must be 1
-    #   - in any state that isn't "RR", walk must be 0 even with ped = 1
-    todo("write walk_is_mealy()")
+    todo("task 2: test walk")
 
 
 def test_traffic_light():
