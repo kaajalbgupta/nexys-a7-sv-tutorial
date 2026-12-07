@@ -4,7 +4,7 @@ Predict the waveform before running: apply all 8 input combinations in
 counting order. Where is y high?
 """
 import cocotb
-
+import itertools
 from tbhelpers import as_int, run_sim, settle, todo
 
 
@@ -17,10 +17,12 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
-    # TODO(task 4):
-    #   - write model(a, b, c) in Python
-    #   - for all 8 input combinations, compare dut.y with the model
-    todo("task 4: check all input combinations against a reference model")
+      for a, b, c in itertools.product([0,1], repeat=3):
+        dut.a.value = a
+        dut.b.value = b
+        dut.c.value = c
+        await settle()
+        assert as_int(dut.y) == (a + b + c >= 2)
 
 
 def test_majority():

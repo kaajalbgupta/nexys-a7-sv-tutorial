@@ -10,11 +10,12 @@ module gates_comb (
     output logic y_nor,
     output logic y_not_a
 );
-    // TODO(task 3): one always_comb block that assigns all six outputs.
-    // Delete the placeholder block below once your code drives every output.
-    // ---- placeholder: replace this block with your design ----
-    assign {y_and, y_or, y_xor, y_nand, y_nor, y_not_a} = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, a, b};
-    // ---- end placeholder ----
+    always_comb begin
+        y_and = a & b;
+        y_or = a | b;
+        y_xor = a ^ b;
+        y_nand = ~(a & b);
+        y_nor = ~(a | b);
+        y_not_a = ~a;
+    end
 endmodule

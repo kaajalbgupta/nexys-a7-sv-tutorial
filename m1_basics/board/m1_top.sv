@@ -16,7 +16,7 @@ module m1_top (
 
     majority u_majority (.a(SW[10]), .b(SW[11]), .c(SW[12]), .y(LED[14]));
 
-    assign LED[15] = 1'b0;
+    assign LED[15] = 1'b1;
 
     logic unused_sw;
     assign unused_sw = &{1'b0, SW[15:13]};

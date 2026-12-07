@@ -5,7 +5,7 @@ steps through 00, 01, 10, 11. Then `make waves M=m1 T=gates` and compare.
 """
 import cocotb
 import pytest
-
+import itertools
 from tbhelpers import as_int, run_sim, settle, todo
 
 
@@ -20,11 +20,16 @@ async def smoke_and(dut):
 
 @cocotb.test()
 async def truth_table(dut):
-    # TODO(task 2):
-    #   - write the expected value of each of the six outputs as a function of a and b
-    #   - for all four (a, b) combinations, drive the inputs, settle(), and assert
-    #     every output, with a, b and the output name in the message
-    todo("task 2: check every output for every input combination")
+    for a, b in itertools.product([0,1], repeat=2):
+        dut.a.value = a
+        dut.b.value = b
+        await settle()
+        assert as_int(dut.y_and) == a & b
+        assert as_int(dut.y_or) == a | b
+        assert as_int(dut.y_xor) == a ^ b
+        assert as_int(dut.y_nand) == ~(a & b) & 1
+        assert as_int(dut.y_nor) == ~(a | b) & 1
+        assert as_int(dut.y_not_a) == ~a & 1
 
 
 @pytest.mark.parametrize("top", ["gates", "gates_comb"])
