@@ -94,6 +94,13 @@ What you get from each step:
 - **`make lint-all` / `make test-all`** run every module.
 - **`make hw-detect`** lists JTAG devices (read-only).
 
+**Vivado's simulator.** *The FPGA Programming Handbook* uses Vivado's
+built-in simulator (xsim) through the Vivado GUI. Here, `make xsim M=m1` runs
+the plain SystemVerilog testbench in xsim, and `GUI=1` opens it in Vivado's
+waveform viewer. cocotb doesn't support xsim, so the cocotb tests run in
+Verilator only; for those, use `make waves`. xsim needs the PC's own display;
+from the Mac, use Surfer (`make remote-waves`).
+
 ## Conventions
 
 - **Clock and reset.** There is one clock, `clk`, at 100 MHz. `rst` is an

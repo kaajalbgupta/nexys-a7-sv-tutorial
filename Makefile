@@ -5,6 +5,7 @@
 #   make test   M=m2 [T=adder]     cocotb tests (pytest); T filters by name
 #   make waves  M=m2 [T=adder]     open the newest waveform in Surfer (or GTKWave)
 #   make svtb   M=m1               run the plain-SystemVerilog testbench (m1)
+#   make xsim   M=m1 [GUI=1]       same testbench in the Vivado simulator
 #   make bit    M=m2               Vivado batch: synth, place, route, reports, bitstream
 #   make program M=m2              program the board with build/<module>/<top>.bit
 #   make remote M=m2 [TARGET=test] from the Mac: rsync this repo, run make over ssh
@@ -128,6 +129,27 @@ svtb:
 	  $(SVTB_ABS) $(RTL_ABS) >$(BUILD)/svtb/build.log 2>&1 || { cat $(BUILD)/svtb/build.log; exit 1; }
 	cd $(BUILD)/svtb && ./$(SVTB_TOP)
 	@echo "waves: $(BUILD)/svtb/$(SVTB_TOP).fst"
+
+# Same plain-SV testbench in the Vivado simulator (xsim). GUI=1 opens the
+# Vivado waveform viewer with the testbench's signals added (needs a display).
+.PHONY: xsim
+xsim:
+	$(need_m)
+	@if [ -z "$(SVTB)" ]; then echo "$(MNAME) has no plain SystemVerilog testbench"; exit 2; fi
+	mkdir -p $(BUILD)/xsim
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/xsim && \
+	  xvlog -sv $(SVTB_ABS) $(RTL_ABS) >xvlog.log 2>&1 || { cat $(BUILD)/xsim/xvlog.log; exit 1; }
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/xsim && \
+	  xelab -debug typical --timescale 1ns/1ps $(SVTB_TOP) -s $(SVTB_TOP)_sim >xelab.log 2>&1 || { cat $(BUILD)/xsim/xelab.log; exit 1; }
+ifeq ($(GUI),1)
+	@if [ -z "$$DISPLAY" ]; then echo "no DISPLAY: run this from the PC's desktop session, or use make svtb + make waves"; exit 2; fi
+	printf 'add_wave {{/$(SVTB_TOP)}}\nrun all\n' >$(BUILD)/xsim/gui.tcl
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/xsim && \
+	  nohup xsim $(SVTB_TOP)_sim -gui -tclbatch gui.tcl >xsim_gui.log 2>&1 &
+	@echo "xsim GUI starting (log: $(BUILD)/xsim/xsim_gui.log)"
+else
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/xsim && xsim $(SVTB_TOP)_sim -R | grep -Ev '^(#|INFO|source|Vivado|run |exit|Time resolution|[[:space:]]*[*]|$$)'
+endif
 
 # --------------------------------------------------------------------------
 # Waveforms

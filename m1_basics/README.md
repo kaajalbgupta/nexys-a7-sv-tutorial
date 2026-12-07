@@ -71,6 +71,8 @@ make test M=m1                 # all cocotb tests (T=gates, T=majority, ... to f
 make waves M=m1 T=gates        # newest waveform for that test
 make svtb M=m1                 # the plain SystemVerilog testbench (task 5)
 make waves M=m1 T=svtb
+make xsim M=m1                 # the same testbench in Vivado's simulator
+make xsim M=m1 GUI=1           # ... in Vivado's waveform viewer (needs the PC's screen)
 ```
 
 Every test starts out failing. A smoke check fails until your RTL is
