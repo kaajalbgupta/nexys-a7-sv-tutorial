@@ -10,6 +10,7 @@ module debounce #(
     input  logic d,
     output logic q
 );
+    // TODO(task 2)
     // ---- placeholder: replace this block with your design ----
     assign q = 1'b0;
     logic unused_inputs;

@@ -17,6 +17,9 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
+    # TODO(task 4):
+    #   - write model(a, b, c) in Python
+    #   - for all 8 input combinations, compare dut.y with the model
     todo("task 4: check all input combinations against a reference model")
 
 

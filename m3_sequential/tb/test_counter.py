@@ -23,6 +23,9 @@ async def model_check(dut):
     width = len(dut.count)
     dut.en.value = 0
     await setup_clocked(dut)
+    # TODO(task 3): about 200 cycles with en random, and rst asserted for a
+    # cycle once or twice along the way. Keep a Python model of count (including
+    # the wrap) and compare it with the DUT every cycle.
     todo(f"task 3: test the counter (count is {width} bits)")
 
 

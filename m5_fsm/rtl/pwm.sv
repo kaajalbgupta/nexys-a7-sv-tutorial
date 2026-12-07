@@ -7,6 +7,7 @@ module pwm #(
     input  logic [WIDTH-1:0] duty,
     output logic             out
 );
+    // TODO(task 3)
     // ---- placeholder: replace this block with your design ----
     assign out = 1'b0;
     logic unused_inputs;

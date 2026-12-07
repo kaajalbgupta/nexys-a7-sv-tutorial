@@ -10,9 +10,9 @@ module gray_top (
     output logic        LED16_B
 );
     gray_codec #(.WIDTH(8)) u_gray (
-        .bin_i      (SW[7:0]),
-        .gray_o     (LED[7:0]),
-        .roundtrip_o(LED[15:8])
+        .gray_i      (SW[7:0]),
+        .bin_o     (LED[15:8]),
+        .roundtrip_o(LED[7:0])
     );
 
     logic [26:0] blink_count;

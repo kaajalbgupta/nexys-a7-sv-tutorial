@@ -9,6 +9,9 @@ module prio_enc (
     output logic [1:0] idx,
     output logic       valid
 );
+    // TODO(task 5): an always_comb block that assigns idx and valid on
+    // every path. Then break it on purpose so it infers a latch (see the
+    // README), and fix it again. Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign idx   = '0;
     assign valid = 1'b0;

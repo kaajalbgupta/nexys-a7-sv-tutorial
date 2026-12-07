@@ -8,6 +8,8 @@ module bit_tricks (
     output logic [15:0] doubled,   // a written twice: 0xAB -> 0xABAB
     output logic        parity     // 1 if a has an odd number of 1 bits
 );
+    // TODO(task 1): one expression per output.
+    // Delete the placeholder block below once every output is driven.
     // ---- placeholder: replace this block with your design ----
     assign {zext, sext, nib_swap, reversed, doubled, parity} = '0;
     logic unused_inputs;

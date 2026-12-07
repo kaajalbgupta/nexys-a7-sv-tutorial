@@ -18,6 +18,9 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
+    # TODO(task 5): all 16 values of req:
+    #   - req != 0: check idx and valid
+    #   - req == 0: check valid, and that idx isn't X
     todo("task 5: test the priority encoder")
 
 

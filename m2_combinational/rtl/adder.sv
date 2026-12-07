@@ -8,6 +8,9 @@ module adder #(
     output logic [WIDTH-1:0] sum,
     output logic             cout
 );
+    // TODO(task 3): first a behavioural version (one line). Then, as a second
+    // version, a structural one built from chained full adders.
+    // Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign sum  = '0;
     assign cout = 1'b0;

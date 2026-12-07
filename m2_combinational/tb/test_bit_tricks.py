@@ -17,6 +17,10 @@ async def smoke(dut):
 
 @cocotb.test()
 async def all_outputs(dut):
+    # TODO(task 1):
+    #   - write a Python model that returns all six outputs for a given a
+    #   - check every output for all 256 values of a
+    #   - print values in hex in the failure messages
     todo("task 1: check every output")
 
 

@@ -27,6 +27,11 @@ async def enable_and_reset(dut):
     dut.en.value = 0
     dut.d.value = 0
     await setup_clocked(dut)
+    # TODO(task 1): check, one at a time:
+    #   (a) with en = 0, q holds for several cycles while d changes
+    #   (b) random loads with en = 1: q follows d one cycle later
+    #   (c) rst = 1 clears q, even with en = 1 in the same cycle
+    # Keep a Python expected_q and update it once per mid_cycle().
     todo("task 1: test hold, load and reset behaviour")
 
 

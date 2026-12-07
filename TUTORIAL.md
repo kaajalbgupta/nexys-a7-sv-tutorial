@@ -12,6 +12,10 @@ board and a square moves on a VGA monitor". Each module gives you:
   compile, so the tests run and fail for a reason.
 - cocotb testbenches with all the plumbing done. Each has smoke checks that
   fail until the RTL works, and `todo(...)` stubs where your own tests go.
+- TODO comments that fade out. In modules 1–3 they mark where your code goes
+  and list what each test should check. Modules 4–5 just mark the spot.
+  From module 6 on there are none: the spec and the task list are all you
+  get.
 - a board top and constraints for the Nexys A7-100T
 
 There are **no solutions** in this repo. Some reading links point to complete

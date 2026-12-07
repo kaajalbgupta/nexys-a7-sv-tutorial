@@ -38,6 +38,8 @@ async def blocking_behaviour(dut):
     await setup_clocked(dut, rst=None)
     await mid_cycle(dut.clk, 4)
     _, blk = await pulse_and_record(dut)
+    # TODO(task 2): assert the q_blk sequence you observed, and add a one-line
+    # comment explaining why it differs from q_nb.
     todo(f"task 2: assert and explain what q_blk does (it was {blk})")
 
 

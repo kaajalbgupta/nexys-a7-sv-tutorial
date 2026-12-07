@@ -7,6 +7,7 @@ module mux2 #(
     input  logic [WIDTH-1:0] d1,
     output logic [WIDTH-1:0] y
 );
+    // TODO(task 2): drive y with the ?: operator. Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign y = '0;
     logic unused_inputs;

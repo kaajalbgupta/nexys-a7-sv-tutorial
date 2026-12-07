@@ -11,6 +11,8 @@ module gates (
     output logic y_nor,
     output logic y_not_a
 );
+    // TODO(task 2): one continuous assignment per output, six in all.
+    // Delete the placeholder block below once your code drives every output.
     // ---- placeholder: replace this block with your design ----
     assign {y_and, y_or, y_xor, y_nand, y_nor, y_not_a} = '0;
     logic unused_inputs;

@@ -18,6 +18,10 @@ async def smoke(dut):
 
 @cocotb.test()
 async def arithmetic(dut):
+    # TODO(task 3):
+    #   - at WIDTH 4, test every combination of a, b and cin
+    #   - at the larger widths, test random vectors plus hand-picked ones
+    #   - check both sum and cout every time
     todo(f"task 3: test the adder (WIDTH={len(dut.a)})")
 
 

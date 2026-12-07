@@ -15,6 +15,8 @@ module seven_seg_decoder (
     input  logic [3:0] hex,
     output logic [6:0] seg_n
 );
+    // TODO(task 4): an always_comb case statement with one entry per hex
+    // digit 0-F. Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign seg_n = '1;  // all segments off
     logic unused_inputs;

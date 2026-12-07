@@ -5,6 +5,8 @@ module majority (
     input  logic c,
     output logic y
 );
+    // TODO(task 4): write the truth table on paper first, then turn it
+    // into a logic expression for y. Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign y = 1'b0;
     logic unused_inputs;

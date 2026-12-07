@@ -6,6 +6,7 @@ module rise_detect (
     input  logic d,
     output logic pulse
 );
+    // TODO(task 3)
     // ---- placeholder: replace this block with your design ----
     assign pulse = 1'b0;
     logic unused_inputs;

@@ -18,6 +18,10 @@ async def smoke(dut):
 
 @cocotb.test()
 async def thorough(dut):
+    # TODO(task 1): drive sw and check led for:
+    #   - each of the 8 'walking one' values (exactly one bit set)
+    #   - about 20 random values
+    # Put sw and both led values (expected and actual) in each assertion message.
     todo("task 1: test sw_led thoroughly")
 
 

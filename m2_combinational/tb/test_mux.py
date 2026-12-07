@@ -24,6 +24,8 @@ async def smoke(dut):
 
 @cocotb.test()
 async def selects(dut):
+    # TODO(task 2): about 100 iterations of random data on every d input and
+    # random sel, checking y each time. The same test runs on mux2 and mux4.
     todo("task 2: test the mux (this test runs for both mux2 and mux4)")
 
 

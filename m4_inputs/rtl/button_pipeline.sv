@@ -15,6 +15,7 @@ module button_pipeline #(
     output logic level,      // clean (or, in bypass, synchronized) level
     output logic press       // one-cycle pulse per press
 );
+    // TODO(task 4): instantiate your sync2, debounce and rise_detect.
     // ---- placeholder: replace this block with your design ----
     assign level = 1'b0;
     assign press = 1'b0;

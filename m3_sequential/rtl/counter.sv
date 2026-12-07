@@ -10,6 +10,7 @@ module counter #(
     input  logic             en,
     output logic [WIDTH-1:0] count
 );
+    // TODO(task 3): one always_ff block. Delete the placeholder block below.
     // ---- placeholder: replace this block with your design ----
     assign count = '0;
     logic unused_inputs;

@@ -20,6 +20,10 @@ async def smoke_and(dut):
 
 @cocotb.test()
 async def truth_table(dut):
+    # TODO(task 2):
+    #   - write the expected value of each of the six outputs as a function of a and b
+    #   - for all four (a, b) combinations, drive the inputs, settle(), and assert
+    #     every output, with a, b and the output name in the message
     todo("task 2: check every output for every input combination")
 
 

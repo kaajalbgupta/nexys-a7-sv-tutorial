@@ -26,6 +26,7 @@ module traffic_light #(
     output logic [2:0] ew_rgb,
     output logic       walk
 );
+    // TODO(tasks 1 and 2)
     // ---- placeholder: replace this block with your design ----
     assign ns_rgb = 3'b000;
     assign ew_rgb = 3'b000;
