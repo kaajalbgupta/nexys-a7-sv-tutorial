@@ -75,7 +75,8 @@ async def smoke_all_anodes_used(dut):
 @cocotb.test()
 async def shows_value(dut):
     if len(SEG_N) != 16:
-        todo("finish SEG_N in m2_combinational/tb/seg_table.py first")
+        todo("m2's decoder and SEG_N stop at 7: widen seven_seg_decoder's hex "
+             "input to 4 bits and add 0x8-0xF to SEG_N in m2_combinational/tb/seg_table.py")
     dut.value.value, dut.blank.value, dut.dp.value = 0x76543210, 0, 0
     await setup_clocked(dut)
     per_digit, multi, dark = await scan(dut, 4 * 8 * DIV)

@@ -5,7 +5,7 @@ and valid.
 """
 import cocotb
 
-from tbhelpers import as_int, run_sim, settle, todo
+from tbhelpers import as_int, run_sim, settle
 
 
 @cocotb.test()
@@ -18,10 +18,17 @@ async def smoke(dut):
 
 @cocotb.test()
 async def exhaustive(dut):
-    # TODO(task 5): all 16 values of req:
-    #   - req != 0: check idx and valid
-    #   - req == 0: check valid, and that idx isn't X
-    todo("task 5: test the priority encoder")
+    for req in range(16):
+        dut.req.value = req
+        await settle()
+        valid = as_int(dut.valid)
+        idx = as_int(dut.idx)  # as_int fails on X/Z, which covers req == 0
+        if req == 0:
+            assert valid == 0, f"req=0000: valid={valid}, want 0"
+        else:
+            want = req.bit_length() - 1
+            assert valid == 1 and idx == want, \
+                f"req={req:04b}: valid={valid} idx={idx}, want valid=1 idx={want}"
 
 
 def test_prio_enc():

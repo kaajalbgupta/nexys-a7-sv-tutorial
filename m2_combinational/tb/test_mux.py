@@ -3,10 +3,12 @@
 Predict the waveform before running: hold the data inputs at distinct
 constants and step sel through every value. Draw y.
 """
+import random
+
 import cocotb
 import pytest
 
-from tbhelpers import as_int, run_sim, settle, todo
+from tbhelpers import as_int, run_sim, settle
 
 
 @cocotb.test()
@@ -24,9 +26,18 @@ async def smoke(dut):
 
 @cocotb.test()
 async def selects(dut):
-    # TODO(task 2): about 100 iterations of random data on every d input and
-    # random sel, checking y each time. The same test runs on mux2 and mux4.
-    todo("task 2: test the mux (this test runs for both mux2 and mux4)")
+    width = len(dut.y)
+    ins = [getattr(dut, f"d{i}") for i in range(4) if hasattr(dut, f"d{i}")]
+    for _ in range(100):
+        data = [random.getrandbits(width) for _ in ins]
+        sel = random.randrange(len(ins))
+        for sig, v in zip(ins, data):
+            sig.value = v
+        dut.sel.value = sel
+        await settle()
+        got = as_int(dut.y)
+        assert got == data[sel], \
+            f"sel={sel} d={[hex(v) for v in data]}: y = {got:#x}, want {data[sel]:#x}"
 
 
 @pytest.mark.parametrize("top", ["mux2", "mux4"])

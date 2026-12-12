@@ -9,11 +9,12 @@ module mux4 #(
     input  logic [WIDTH-1:0] d3,
     output logic [WIDTH-1:0] y
 );
-    // TODO(task 2): an always_comb block with a case on sel that covers
-    // every value of sel. Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign y = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, sel, d0, d1, d2, d3};
-    // ---- end placeholder ----
+     always_comb begin 
+        case (sel)
+            2'b00: y = d0;
+            2'b01: y = d1;
+            2'b10: y = d2;
+            2'b11: y = d3;
+        endcase
+    end
 endmodule

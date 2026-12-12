@@ -66,24 +66,28 @@ mismatches; treat those warnings as bugs.
    256 inputs against a Python model.
 2. **Multiplexers** (`rtl/mux2.sv`, `rtl/mux4.sv`). Implement both, and test
    them at both widths.
-3. **Parameterized adder** (`rtl/adder.sv`). Implement it two ways:
-   behaviourally (`+`) and structurally (chained full adders). Test it at
-   every width, and compare the two versions' utilization after `make bit`.
-4. **7-segment decoder** (`rtl/seven_seg_decoder.sv`). Implement it, and
-   fill in `SEG_N` in `tb/seg_table.py`. Module 6 reuses both.
+3. **Parameterized adder** (`rtl/full_adder.sv`, `rtl/adder.sv`). First write
+   the one-bit full adder in `full_adder.sv` with gate operators; its carry-out
+   is m1's majority function. Then implement `adder.sv` two ways:
+   behaviourally (`+`) and structurally (a chain of WIDTH `full_adder`
+   instances). Test it at every width, and compare the two versions'
+   utilization after `make bit`.
+4. **7-segment decoder** (`rtl/seven_seg_decoder.sv`). Make `hex` a 3-bit
+   input and decode the digits 0–7. Fill in `SEG_N` in `tb/seg_table.py` for
+   the same digits. Module 6 reuses both, and needs 0–F: you'll widen the
+   input to 4 bits and add 8–F then.
 5. **Latches** (`rtl/prio_enc.sv`). Implement and test the priority encoder.
    Then break it so it infers a latch, and observe what `make lint` and a
-   Vivado build report. Do the Vivado build by temporarily instantiating it in
-   `board/m2_top.sv` and adding it to `BOARD_SRCS` in `module.mk`. Then fix
-   it again.
-6. **Build it.** Run `make bit M=m2` and read the utilization and timing
-   reports.
+   Vivado build report (`make bit M=m2 B=prio`; the build summary counts
+   latches). Then fix it again.
+6. **Build it.** Build and program each board top (see *On the board*), and
+   read the utilization and timing reports in `build/m2_combinational/vivado/<top>/`.
 
 ## Running the testbench
 
 ```
 make lint M=m2
-make test M=m2                 # or T=adder, T=mux, T=seven, T=prio, T=bit_tricks
+make test M=m2                 # or T=full_adder, T=adder, T=mux, T=seven, T=prio, T=bit_tricks
 make waves M=m2 T=adder        # add e.g. T=WIDTH16 to pick one parameter set
 .venv/bin/python m2_combinational/tb/seg_table.py   # draws your SEG_N table
 ```
@@ -103,12 +107,21 @@ test are drawn as ASCII digits in the log.
 
 ## On the board
 
+Each design has its own board top and bitstream. Pick one with `B=`:
+
 ```
-make bit M=m2 && make program M=m2
+make bit M=m2 B=adder && make program M=m2 B=adder
 ```
 
-| Input | Output |
-|---|---|
-| SW0–SW7 = a, SW8–SW15 = b, BTNC = carry in | LED0–LED7 = sum, LED8 = carry out |
+| B= | Inputs | Outputs |
+|---|---|---|
+| `adder` | SW0–SW7 = a, SW8–SW15 = b, BTNC = carry in | LED0–LED7 = sum, LED8 = carry out |
+| `mux` | four 4-bit inputs: SW0–3, SW4–7, SW8–11, SW12–15 | LED0–3 = mux2 (BTNC selects SW4–7); LED12–15 = mux4 (sel = {BTNL, BTNR}) |
+| `bits` | SW0–SW7 = a; SW14–SW15 choose the view | LEDs: 00 zext, 01 sext, 10 doubled, 11 {nib_swap, reversed}; rightmost decimal point = parity |
+| `seg` | SW0–SW2 = digit 0–7; SW8–SW15 turn display digits 0–7 on | the digit, on every digit that's on |
+| `prio` | SW0–SW3 = req | LED0–LED1 = idx, LED2 = valid |
 
-Try 0xFF + 0x01 and then hold BTNC. Do the LEDs match your test's model?
+On `seg`, every lit digit shows the same thing: the digits share their
+segment lines, so different values per digit needs module 6's multiplexing.
+
+For the adder: try 0xFF + 0x01 and then hold BTNC. Do the LEDs match your test's model?

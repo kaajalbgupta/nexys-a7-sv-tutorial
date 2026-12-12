@@ -6,12 +6,13 @@
 #   make waves  M=m2 [T=adder]     open the newest waveform in Surfer (or GTKWave)
 #   make svtb   M=m1               run the plain-SystemVerilog testbench (m1)
 #   make xsim   M=m1 [GUI=1]       same testbench in the Vivado simulator
-#   make bit    M=m2               Vivado batch: synth, place, route, reports, bitstream
-#   make program M=m2              program the board with build/<module>/<top>.bit
+#   make bit    M=m2 [B=adder]     Vivado batch: synth, place, route, reports, bitstream
+#   make program M=m2 [B=adder]    program the board with that bitstream
 #   make remote M=m2 [TARGET=test] from the Mac: rsync this repo, run make over ssh
 #
 # M can be a prefix (m2) or a full directory name (m2_combinational) or an
-# example name (gray -> examples/gray).
+# example name (gray -> examples/gray). B picks one of a module's board tops
+# when it has several (BOARD_TOPS in its module.mk): B=adder means m2_adder.
 
 SHELL       := bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -48,12 +49,29 @@ BUILD := $(ROOT)/build/$(MNAME)
 RTL :=
 LINT_TOPS :=
 BOARD_TOP :=
+BOARD_TOPS :=
 BOARD_SRCS :=
 XDC :=
 SVTB :=
 SVTB_TOP :=
 include $(MDIR)/module.mk
 abs = $(abspath $(addprefix $(MDIR)/,$(1)))
+# A module with several board tops lists them in BOARD_TOPS and gives each one
+# BOARD_SRCS_<top> and XDC_<top>; B=<top> (or its suffix) chooses one.
+ifneq ($(BOARD_TOPS),)
+ifdef B
+BOARD_TOP := $(firstword $(filter $(B) %_$(B),$(BOARD_TOPS)))
+ifeq ($(BOARD_TOP),)
+$(error No board top in $(MNAME) matches B=$(B). Try one of: $(BOARD_TOPS))
+endif
+BOARD_SRCS := $(BOARD_SRCS_$(BOARD_TOP))
+XDC        := $(XDC_$(BOARD_TOP))
+endif
+endif
+ALL_BOARD_TOPS  := $(or $(BOARD_TOPS),$(BOARD_TOP))
+board_srcs       = $(call abs,$(if $(BOARD_TOPS),$(BOARD_SRCS_$(1)),$(BOARD_SRCS)))
+# Several board tops each get their own Vivado directory.
+VIVADO_DIR      := $(BUILD)/vivado$(if $(BOARD_TOPS),/$(BOARD_TOP))
 RTL_ABS        := $(call abs,$(RTL))
 BOARD_SRCS_ABS := $(call abs,$(BOARD_SRCS))
 XDC_ABS        := $(call abs,$(XDC))
@@ -64,11 +82,17 @@ define need_m
 	@if [ -z "$(M)" ]; then echo "error: pass a module, e.g. make $@ M=m2"; exit 2; fi
 endef
 
+define need_board
+	@if [ -z "$(BOARD_TOP)" ] && [ -n "$(BOARD_TOPS)" ]; then \
+	  echo "error: $(MNAME) has several board tops; pass B=, one of: $(BOARD_TOPS)"; exit 2; fi
+	@if [ -z "$(BOARD_TOP)" ]; then echo "$(MNAME) has no board top"; exit 2; fi
+endef
+
 VERILATOR_LINT := verilator --lint-only -Wall --timing --quiet
 
 .PHONY: help
 help:
-	@sed -n '3,13p' $(ROOT)/Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,14p' $(ROOT)/Makefile | sed 's/^# \{0,1\}//'
 	@echo
 	@echo "Also: make setup | doctor | lint-all | test-all | term | hw-detect | remote-waves | clean"
 	@echo "Modules: $(notdir $(wildcard $(ROOT)/m[0-9]*_*))   examples: $(notdir $(wildcard $(ROOT)/examples/*))"
@@ -101,10 +125,9 @@ lint:
 	  echo "== lint $(MNAME): $$t"; \
 	  $(VERILATOR_LINT) --top-module $$t $(RTL_ABS); \
 	done
-	@if [ -n "$(BOARD_TOP)" ]; then \
-	  echo "== lint $(MNAME): board/$(BOARD_TOP)"; \
-	  $(VERILATOR_LINT) --top-module $(BOARD_TOP) $(BOARD_SRCS_ABS); \
-	fi
+	@set -e; $(foreach t,$(ALL_BOARD_TOPS), \
+	  echo "== lint $(MNAME): board/$(t)"; \
+	  $(VERILATOR_LINT) --top-module $(t) $(call board_srcs,$(t));) true
 	@if [ -n "$(SVTB)" ]; then \
 	  echo "== lint $(MNAME): testbench $(SVTB_TOP)"; \
 	  $(VERILATOR_LINT) -Wno-UNUSEDSIGNAL --top-module $(SVTB_TOP) $(SVTB_ABS) $(RTL_ABS); \
@@ -169,16 +192,17 @@ waves:
 .PHONY: bit program hw-detect
 bit:
 	$(need_m)
-	@if [ -z "$(BOARD_TOP)" ]; then echo "$(MNAME) has no board top"; exit 2; fi
-	mkdir -p $(BUILD)/vivado
-	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/vivado && \
+	$(need_board)
+	mkdir -p $(VIVADO_DIR)
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(VIVADO_DIR) && \
 	  vivado -mode batch -nojournal -log vivado.log -notrace \
 	    -source $(ROOT)/scripts/build.tcl \
-	    -tclargs $(PART) $(BOARD_TOP) $(BUILD)/vivado $(XDC_ABS) $(BOARD_SRCS_ABS)
+	    -tclargs $(PART) $(BOARD_TOP) $(VIVADO_DIR) $(XDC_ABS) $(BOARD_SRCS_ABS)
 
 # BIT=path overrides the bitstream; otherwise use the module's.
 program:
-	$(eval BITFILE := $(or $(BIT),$(if $(M),$(BUILD)/vivado/$(BOARD_TOP).bit)))
+	$(if $(BIT),,$(need_board))
+	$(eval BITFILE := $(or $(BIT),$(if $(M),$(VIVADO_DIR)/$(BOARD_TOP).bit)))
 	@if [ -z "$(BITFILE)" ] || [ ! -f "$(BITFILE)" ]; then echo "no bitstream '$(BITFILE)': run make bit M=... first (or pass BIT=...)"; exit 2; fi
 	source $(VIVADO_SETTINGS) >/dev/null && cd $(ROOT)/build && \
 	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/program.tcl -tclargs $(BITFILE)
@@ -215,7 +239,7 @@ remote-sync:
 	rsync -az $(RSYNC_EXCLUDES) $(ROOT)/ $(REMOTE_HOST):$(REMOTE_DIR)/
 
 remote: remote-sync
-	ssh -t $(REMOTE_HOST) "bash -lc 'cd $(REMOTE_DIR) && make $(TARGET) $(if $(M),M=$(M)) $(if $(T),T=$(T))'"
+	ssh -t $(REMOTE_HOST) "bash -lc 'cd $(REMOTE_DIR) && make $(TARGET) $(if $(M),M=$(M)) $(if $(B),B=$(B)) $(if $(T),T=$(T))'"
 
 # Copy the newest waveform back and open it locally (Surfer runs on macOS too).
 remote-waves:

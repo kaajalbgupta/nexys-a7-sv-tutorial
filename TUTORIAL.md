@@ -199,8 +199,8 @@ concatenation and replication, muxes, a parameterized adder, and a 7-segment
 decoder. You'll also infer a latch on purpose and learn to recognise the
 warnings.
 
-- **Board:** an 8-bit switch adder on the LEDs. `make bit M=m2` is the first
-  full Vivado build.
+- **Board:** one bitstream per design (`make bit M=m2 B=adder`, `B=mux`,
+  `B=bits`, `B=seg`, `B=prio`). This is the first full Vivado build.
 
 ## Module 3: Sequential logic
 

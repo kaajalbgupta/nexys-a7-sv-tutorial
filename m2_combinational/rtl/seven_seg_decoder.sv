@@ -12,14 +12,19 @@
 // The Nexys A7 cathodes are ACTIVE-LOW: a segment lights when its bit is 0.
 // b and d are displayed in lowercase. Module 6 reuses this decoder.
 module seven_seg_decoder (
-    input  logic [3:0] hex,
+    input  logic [2:0] hex,
     output logic [6:0] seg_n
 );
-    // TODO(task 4): an always_comb case statement with one entry per hex
-    // digit 0-F. Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign seg_n = '1;  // all segments off
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, hex};
-    // ---- end placeholder ----
+    always_comb begin
+        case (hex)
+            3'b000: seg_n = 7'b1000000;
+            3'b001: seg_n = 7'b1111001;
+            3'b010: seg_n = 7'b0100100;
+            3'b011: seg_n = 7'b0110000;
+            3'b100: seg_n = 7'b0011001;
+            3'b101: seg_n = 7'b0010010;
+            3'b110: seg_n = 7'b0000010;
+            3'b111: seg_n = 7'b1111000;
+        endcase
+    end
 endmodule

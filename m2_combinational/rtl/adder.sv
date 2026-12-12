@@ -8,13 +8,16 @@ module adder #(
     output logic [WIDTH-1:0] sum,
     output logic             cout
 );
-    // TODO(task 3): first a behavioural version (one line). Then, as a second
-    // version, a structural one built from chained full adders.
-    // Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign sum  = '0;
-    assign cout = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, a, b, cin};
-    // ---- end placeholder ----
+    logic carries[WIDTH:0];
+    assign carries[0] = cin;
+    assign cout = carries[WIDTH];
+    for (genvar i = 0; i < WIDTH; i++) begin : g_bit
+        full_adder u_full_ader (
+            .a(a[i]),
+            .b(b[i]),
+            .cin(carries[i]),
+            .cout(carries[i+1]),
+            .s(sum[i])
+        );
+    end
 endmodule
