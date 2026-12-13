@@ -224,7 +224,9 @@ def run_sim(test_file: str,
                 **{k: str(v) for k, v in (env or {}).items()},
             },
         )
-    except SystemExit:
+    except (SystemExit, Exception):
+        # SystemExit: some test failed. Other exceptions (RuntimeError): the
+        # simulator itself stopped, e.g. on an assertion or $stop in the RTL.
         raise AssertionError(_summarize_failures(results, sim_log, waves)) from None
     print(f"\nwaves: {waves}")
 
@@ -246,4 +248,10 @@ def _summarize_failures(results: Path, sim_log: Path, waves: Path) -> str:
                 lines.append(f"  FAIL {tc.get('name')}: {msg}")
     else:
         lines.append("  (no results.xml: the simulation crashed; see the log)")
+    # Errors the simulator printed itself (assertions from unique/priority
+    # case, $error, $stop) never reach cocotb's results, so show them too.
+    if sim_log.exists():
+        sim_errors = [l.strip() for l in sim_log.read_text(errors="replace").splitlines()
+                      if "%Error" in l and "$stop" not in l and "$finish" not in l]
+        lines += [f"  SIM  {l}" for l in sim_errors[:5]]
     return "cocotb tests failed:\n" + "\n".join(lines) + f"\n  log:   {sim_log}\n  waves: {waves}"

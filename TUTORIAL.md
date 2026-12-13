@@ -197,10 +197,13 @@ authoritative check.
 [m2_combinational/](m2_combinational/README.md): widths and truncation,
 concatenation and replication, muxes, a parameterized adder, and a 7-segment
 decoder. You'll also infer a latch on purpose and learn to recognise the
-warnings.
+warnings. Then the FPGA Programming Handbook's chapter 3 calculator: a
+leading-one detector four ways (`unique`/`priority case`, for loops,
+generate), a ones counter, signed add/subtract, and a multiplier.
 
 - **Board:** one bitstream per design (`make bit M=m2 B=adder`, `B=mux`,
-  `B=bits`, `B=seg`, `B=prio`). This is the first full Vivado build.
+  `B=bits`, `B=seg`, `B=prio`, `B=lod`, `B=calc`). This is the first full
+  Vivado build.
 
 ## Module 3: Sequential logic
 
@@ -265,7 +268,7 @@ controller FSM. Tilting the board moves the module-8 square.
 |---|---|
 | Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*, ch. 4 (and parts of ch. 3) | The SystemVerilog reference for this tutorial. Each module names the sections by topic. |
 | [HDLBits](https://hdlbits.01xz.net/wiki/Problem_sets) | Short drills. Each module links specific problems (all links checked). |
-| *The FPGA Programming Handbook*, 2nd ed. (Packt), [repo](https://github.com/PacktPublishing/The-FPGA-Programming-Handbook-Second-Edition) | Same board, same language. Chapters 2–5, 10 and 12 map onto modules 1–9. Its code is complete solutions. The first edition's repo, [Learn-FPGA-Programming](https://github.com/PacktPublishing/Learn-FPGA-Programming), is the older *FPGA Programming for Beginners*. |
+| *The FPGA Programming Handbook*, 2nd ed. (Packt), [repo](https://github.com/PacktPublishing/The-FPGA-Programming-Handbook-Second-Edition) | Same board, same language. Chapters 2–5, 10 and 12 map onto modules 1–9; [BOOK_ROADMAP.md](BOOK_ROADMAP.md) lists what the other chapters will add. Its code is complete solutions. The first edition's repo, [Learn-FPGA-Programming](https://github.com/PacktPublishing/Learn-FPGA-Programming), is the older *FPGA Programming for Beginners*. |
 | [Project F](https://projectf.io/tutorials/) | VGA and graphics (module 8), and Nexys A7 blinky. |
 | [ZipCPU](https://zipcpu.com/tutorial/) | Clock enables, synchronizers, debouncing, UART (modules 3, 4, 7). |
 | [Nexys A7 reference manual](https://digilent.com/reference/programmable-logic/nexys-a7/reference-manual) | How every peripheral is wired. |

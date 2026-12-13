@@ -80,19 +80,48 @@ mismatches; treat those warnings as bugs.
    Then break it so it infers a latch, and observe what `make lint` and a
    Vivado build report (`make bit M=m2 B=prio`; the build summary counts
    latches). Then fix it again.
-6. **Build it.** Build and program each board top (see *On the board*), and
-   read the utilization and timing reports in `build/m2_combinational/vivado/<top>/`.
+
+Tasks 6–9 follow *The FPGA Programming Handbook*'s chapter 3 project: a
+five-function calculator. Read the chapter after you've written each piece,
+since its code is complete solutions.
+
+6. **Leading-one detector** (`rtl/leading_one.sv`). Write all four versions
+   that `SELECTOR` chooses between: `priority case`, `unique case`, a loop
+   that counts down with `break`, and a loop that counts up without one.
+   Then build `B=lod` once per version (change `SELECTOR` in
+   `board/m2_lod.sv`) and record the LUT count from each build summary. On
+   the board, turn on several switches with the `UNIQUE_CASE` build. What
+   happens, and why didn't the test catch it?
+7. **Counting ones** (`rtl/num_ones.sv`). A for loop that works for any WIDTH.
+8. **Signed add/subtract and multiply** (`rtl/add_sub.sv`, `rtl/mult.sv`).
+   `add_sub` is two's complement, with `SELECTOR` choosing add or subtract
+   through generate-if; `mult` is unsigned. Compare the multiplier's LUT
+   count with the adder's.
+9. **The calculator** (`board/m2_calc.sv`). The five units are already wired
+   up; write the logic that lets the buttons choose which result the LEDs
+   show (`make test M=m2 T=calc`). Then break it on purpose: change
+   `always_comb` to `always_latch` and remove your default assignment. Build
+   it and try it on the board. How do the LEDs behave, and how does the
+   build summary explain it? Put it back.
+10. **Build it.** Build and program each board top (see *On the board*), and
+    read the utilization and timing reports in `build/m2_combinational/vivado/<top>/`.
+11. **Stretch.** `add_sub` takes `a` and `b` as two separate ports. Make a
+    custom type that holds both and use it instead (the book's chapter 3
+    challenge). Should it be a `struct` or a `union`, and why?
 
 ## Running the testbench
 
 ```
 make lint M=m2
-make test M=m2                 # or T=full_adder, T=adder, T=mux, T=seven, T=prio, T=bit_tricks
+make test M=m2                 # or T=full_adder, T=adder, T=mux, T=seven, T=prio, T=bit_tricks,
+                               #    T=leading_one, T=num_ones, T=add_sub, T=mult, T=calc
 make waves M=m2 T=adder        # add e.g. T=WIDTH16 to pick one parameter set
 .venv/bin/python m2_combinational/tb/seg_table.py   # draws your SEG_N table
 ```
 
 The mux and adder tests run once per parameter set (WIDTH 1/8 and 4/8/16).
+`leading_one` and `add_sub` also run once per `SELECTOR`; pick one with e.g.
+`T="leading_one and UP_FOR"`.
 Each set gets its own build directory and waveform. Failures in the 7-segment
 test are drawn as ASCII digits in the log.
 
@@ -104,6 +133,13 @@ test are drawn as ASCII digits in the log.
   nothing in the code says "remember"?
 - Your adder test passed 500 random vectors. Name an input pair that random
   testing at WIDTH=16 is unlikely to hit, and that you'd want to test anyway.
+- How many bits do you need for the sum of two unsigned 8-bit numbers? Two
+  signed ones? Their product?
+- When is `break` in a for loop synthesizable? (Hint: could you rewrite the
+  loop so it doesn't need one?)
+- `unique case` and `priority case` both describe the same lookup. What does
+  each one promise, who checks the promise, and what happens on the board
+  when it's broken?
 
 ## On the board
 
@@ -120,6 +156,8 @@ make bit M=m2 B=adder && make program M=m2 B=adder
 | `bits` | SW0–SW7 = a; SW14–SW15 choose the view | LEDs: 00 zext, 01 sext, 10 doubled, 11 {nib_swap, reversed}; rightmost decimal point = parity |
 | `seg` | SW0–SW2 = digit 0–7; SW8–SW15 turn display digits 0–7 on | the digit, on every digit that's on |
 | `prio` | SW0–SW3 = req | LED0–LED1 = idx, LED2 = valid |
+| `lod` | SW0–SW15 | LED0–LED4 = leading-one position (SW0 → 1, SW15 → 16, none → 0) |
+| `calc` | SW8–SW15 = A, SW0–SW7 = B; hold a button | BTNC A×B, BTNU leading one, BTND count of ones, BTNL A+B, BTNR A−B (signed); none = off |
 
 On `seg`, every lit digit shows the same thing: the digits share their
 segment lines, so different values per digit needs module 6's multiplexing.
