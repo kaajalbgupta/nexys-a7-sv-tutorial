@@ -4,9 +4,11 @@ Predict the waveform before running: drive d=1 for exactly one cycle, then 0.
 Draw every stage of both shift registers for six cycles, then compare with
 `make waves M=m3 T=shift3` (expand the shift3 scope for internal signals).
 """
+import random
+
 import cocotb
 
-from tbhelpers import as_int, mid_cycle, run_sim, setup_clocked, todo
+from tbhelpers import as_int, mid_cycle, run_sim, setup_clocked
 
 
 async def pulse_and_record(dut, cycles: int = 6) -> tuple[list[int], list[int]]:
@@ -33,14 +35,34 @@ async def nonblocking_delays_three(dut):
 
 
 @cocotb.test()
+async def nonblocking_random_stream(dut):
+    """q_nb must replay any bit pattern on d, exactly three edges late."""
+    rng = random.Random(3)
+    dut.d.value = 0
+    await setup_clocked(dut, rst=None)
+    await mid_cycle(dut.clk, 4)                    # flush: all stages hold 0
+    driven = [0, 0]                                # d before the flush ended
+    for t in range(64):
+        bit = rng.getrandbits(1)
+        dut.d.value = bit
+        driven.append(bit)
+        await mid_cycle(dut.clk)                   # edge t+1
+        expected = driven[-3]                      # d from two drives earlier
+        got = as_int(dut.q_nb)
+        assert got == expected, (
+            f"after edge {t + 1}: q_nb={got}, expected {expected} "
+            f"(d history, newest last: {driven[-6:]})")
+
+
+@cocotb.test()
 async def blocking_behaviour(dut):
     dut.d.value = 0
     await setup_clocked(dut, rst=None)
     await mid_cycle(dut.clk, 4)
     _, blk = await pulse_and_record(dut)
-    # TODO(task 2): assert the q_blk sequence you observed, and add a one-line
-    # comment explaining why it differs from q_nb.
-    todo(f"task 2: assert and explain what q_blk does (it was {blk})")
+    # With `=`, each line reads the value the line above just wrote, so d
+    # passes through one, two and q_blk within a single edge: one flip-flop.
+    assert blk == [1, 0, 0, 0, 0, 0], f"q_blk over time: {blk}"
 
 
 def test_shift3():

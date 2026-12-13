@@ -10,10 +10,8 @@ module counter #(
     input  logic             en,
     output logic [WIDTH-1:0] count
 );
-    // TODO(task 3): one always_ff block. Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign count = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, en};
-    // ---- end placeholder ----
+    always_ff @(posedge clk) begin 
+        if (rst) count <= '0;
+        else if (en) count <= count + 1;
+    end
 endmodule

@@ -8,12 +8,16 @@ module strobe_gen #(
     input  logic rst,
     output logic tick
 );
-    // TODO(task 4): an internal counter and the tick output. Write your
-    // choice of first-tick timing in a comment here.
-    // Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign tick = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, DIV[0]};
-    // ---- end placeholder ----
+    logic[32:0] counter;
+    always @(posedge clk) begin 
+        if (rst) begin 
+            counter <= '0; 
+            tick <= '0; 
+        end
+        else begin 
+            if (counter == DIV - 1) counter <= '0;
+            else counter <= counter + 1;
+            tick <= (counter == DIV - 1);
+        end
+    end
 endmodule

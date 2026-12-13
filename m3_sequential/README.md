@@ -68,12 +68,17 @@ pulse every N cycles that tells logic "act now".
    `reg_en` to hold the last result (`make test M=m3 T=m3_calc`), then try
    it on the board with `B=calc`. This reuses all of m2's calculator, so
    finish that first.
+7. **A calculator that remembers the operation** (`board/m3_alt_calc.sv`).
+   The other way round from task 6: press a button once to choose the
+   operation, then flip the switches and watch the result change live
+   (`make test M=m3 T=m3_alt_calc`, board: `B=alt_calc`). What does the
+   register hold this time, and how wide is it?
 
 ## Running the testbench
 
 ```
 make lint M=m3
-make test M=m3                 # or T=reg_en, T=shift3, T=counter, T=strobe, T=m3_calc
+make test M=m3                 # or T=reg_en, T=shift3, T=counter, T=strobe, T=m3_calc, T=m3_alt_calc
 make waves M=m3 T=strobe_gen-DIV5
 ```
 
@@ -114,6 +119,10 @@ make bit M=m3 B=top && make program M=m3 B=top
 With `B=calc` (task 6): SW8–SW15 = A, SW0–SW7 = B, and the five buttons
 choose the operation as in m2's `B=calc`. The result stays on the LEDs after
 you let go; CPU_RESET clears it.
+
+With `B=alt_calc` (task 7): the same switches and buttons, but a button press
+chooses the operation and the LEDs then follow the switches until you press
+another one. CPU_RESET forgets the operation.
 
 After `make bit`, `timing_summary.rpt` now reports a WNS (worst negative
 slack) for the 100 MHz clock.

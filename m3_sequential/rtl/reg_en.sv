@@ -12,11 +12,8 @@ module reg_en #(
     input  logic [WIDTH-1:0] d,
     output logic [WIDTH-1:0] q
 );
-    // TODO(task 1): one always_ff block on the rising edge of clk.
-    // Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign q = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, en, d};
-    // ---- end placeholder ----
+    always_ff @(posedge clk) begin 
+        if (rst == 1'b1) q <= '0;
+        else if (en == 1'b1) q <= d;
+    end
 endmodule

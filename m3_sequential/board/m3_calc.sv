@@ -27,13 +27,5 @@ module m3_calc (
 
     logic [15:0] live;   // the calculator's output right now (0 with no button held)
     m2_calc u_calc (.SW, .BTNC, .BTNU, .BTND, .BTNL, .BTNR, .LED(live));
-
-    // TODO(task 6): instantiate your reg_en (WIDTH 16) so that LED shows the
-    // last result, following the rules in the header. Delete the placeholder
-    // block below.
-    // ---- placeholder: replace this block with your design ----
-    assign LED = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, live};
-    // ---- end placeholder ----
+    reg_en #(.WIDTH(16)) u_reg_en (.clk, .rst, .en(BTNC | BTNU | BTND | BTNL | BTNR), .d(live), .q(LED));
 endmodule

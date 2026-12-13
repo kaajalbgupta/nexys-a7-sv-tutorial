@@ -8,13 +8,17 @@ module shift3 (
     output logic q_nb,
     output logic q_blk
 );
-    // TODO(task 2): two always_ff blocks, one per output: three stages
-    // with <= feeding q_nb, and the same three stages with = feeding q_blk.
-    // Delete the placeholder block below.
-    // ---- placeholder: replace this block with your design ----
-    assign q_nb  = 1'b0;
-    assign q_blk = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, d};
-    // ---- end placeholder ----
+    always_ff @(posedge clk) begin 
+        logic one, two;
+        one <= d;
+        two <= one;
+        q_nb <= two;
+    end
+
+    always_ff @(posedge clk) begin 
+        logic one, two;
+        one = d;
+        two = one;
+        q_blk = two;
+    end
 endmodule
