@@ -13,7 +13,7 @@
 // must work for any WIDTH (use $high/$low or WIDTH, not 15).
 module leading_one #(
     parameter int    WIDTH    = 16,
-    parameter string SELECTOR = "DOWN_FOR"
+    parameter string SELECTOR = "CASE"
 ) (
     input  logic [WIDTH-1:0]           bits,
     output logic [$clog2(WIDTH+1)-1:0] pos

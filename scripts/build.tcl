@@ -7,16 +7,35 @@
 #   utilization.rpt        after place & route
 #   timing_summary.rpt     after route: look at WNS (worst negative slack)
 #   drc.rpt, methodology.rpt
+#   <top>.ltx              only if the design contains an ILA (below)
+#
+# IP cores: a source ending in .tcl is an IP script. It runs with $ip_dir
+# set, and calls create_ip/set_property (e.g. board/ila_m4.tcl for an ILA,
+# Vivado's on-chip logic analyzer). The IP is generated and synthesized
+# before the design, and the RTL instantiates it like any module. (Vivado's
+# BASIC license allows the ILA IP, but not mark_debug/create_debug_core.)
 
 if {[llength $argv] < 5} {
     puts "usage: build.tcl <part> <top> <outdir> <xdc> <src.sv>..."
     exit 2
 }
 lassign $argv part top outdir xdc
-set srcs [lrange $argv 4 end]
+set srcs {}
+set ip_scripts {}
+foreach f [lrange $argv 4 end] {
+    if {[string match *.tcl $f]} { lappend ip_scripts $f } else { lappend srcs $f }
+}
 file mkdir $outdir
 
-set_part $part
+create_project -in_memory -part $part
+if {[llength $ip_scripts]} {
+    set ip_dir $outdir/ip
+    file delete -force $ip_dir
+    file mkdir $ip_dir
+    foreach f $ip_scripts { source $f }
+    generate_target all [get_ips]
+    synth_ip [get_ips]
+}
 read_verilog -sv $srcs
 read_xdc $xdc
 
@@ -58,3 +77,8 @@ puts "================================================================"
 # --- Bitstream ---------------------------------------------------------------
 write_bitstream -force $outdir/$top.bit
 puts "bitstream: $outdir/$top.bit"
+file delete -force $outdir/$top.ltx
+if {[llength [get_debug_cores -quiet]]} {
+    write_debug_probes -force $outdir/$top.ltx
+    puts "ILA probes: $outdir/$top.ltx (open with: make ila)"
+}

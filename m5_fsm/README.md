@@ -60,11 +60,29 @@ You'll build one of each and see the difference in the waveform.
 4. **Stretch:** make the pedestrian request a latched, Moore-style feature
    with its own state, and update the tests.
 
+Tasks 5–8 are *The FPGA Programming Handbook*'s chapter 5 project: a pocket
+calculator built around a state machine, with a multi-cycle divider. Read
+the chapter's code after you've written yours.
+
+5. **Package** (`rtl/calc_pkg.sv`): a package holds types and functions
+   that several modules share. Write `apply_op`.
+6. **Divider** (`rtl/divider_nr.sv`): a non-restoring divider as a state
+   machine (the book's figure 5.13). Its header specifies the handshake;
+   the test checks every part of it.
+7. **Calculator** (`rtl/calculator.sv`): the state machine itself. Decide
+   for yourself whether it's Moore, Mealy or a mix, and what states it needs
+   while it waits for the divider.
+8. **On the board** (`B=calc`): build and try it. Then look at
+   `timing_summary.rpt`. Which path is the slowest, and why?
+9. **Stretch** (the book's challenge): make the calculator handle negative
+   numbers, with one LED showing the sign. Extra: make the divider signed
+   too.
+
 ## Running the testbench
 
 ```
 make lint M=m5
-make test M=m5                 # or T=traffic, T=pwm
+make test M=m5                 # or T=traffic, T=pwm, T=calc_pkg, T=divider_nr, T=calculator
 make waves M=m5 T=traffic
 ```
 
@@ -81,11 +99,18 @@ per tick for n ticks. The PWM test uses WIDTH=4.
   show the glitch, `walk` or `ns_rgb`? Why?
 - What would Vivado infer if your output `case` forgot one state and had no
   default? (Module 2.)
+- In the divider, why write `{r, q} <= {r, q} << 1;` rather than
+  `{r, q} <<= 1;`? (Book question 1.)
+- Which of these synthesize: `A / B`, `A / 4`, `A % B`, `5 % 4`, with A and B
+  16-bit signals? Why is the divider a state machine rather than a `/`?
+- Your calculator only has one divider, and a division takes about 32
+  cycles. How would you make division take one cycle, and what would it
+  cost?
 
 ## On the board
 
 ```
-make bit M=m5 && make program M=m5
+make bit M=m5 B=top && make program M=m5 B=top
 ```
 
 | Input / output | Function |
@@ -95,5 +120,9 @@ make bit M=m5 && make program M=m5
 | BTNC (hold) | pedestrian button; LED0 shows `walk` |
 
 This board top reuses `strobe_gen` from module 3 and `button_pipeline` from
-module 4, so both need to be finished. If the lights misbehave, `make test` in
+module 4, so both need to be finished.
+
+**The calculator** (`B=calc`): SW0–SW15 is the number you're entering. BTNL
++, BTNR −, BTNU ×, BTND ÷, BTNC =, and CPU_RESET clears. The LEDs show the
+low 16 bits of the result; module 6 shows all 32 bits on the display. If the lights misbehave, `make test` in
 m3 and m4 first.

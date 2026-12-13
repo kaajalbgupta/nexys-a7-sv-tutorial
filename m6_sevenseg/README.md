@@ -38,12 +38,21 @@ display can show decimal numbers without a divider.
    modules, and test everything in its spec.
 2. **Binary to BCD** (`rtl/bin2bcd.sv`): implement and test it, then find
    its cost in the utilization report.
+3. **The calculator on the display** (`board/m6_calc.sv`): module 5's
+   calculator, now showing all 32 bits in hex. It's wired up; write the
+   logic that blanks leading zeros (spec in the header), then run
+   `make test M=m6 T=m6_calc` and try it with `B=calc`. This is *The FPGA
+   Programming Handbook*'s chapter 4 challenge.
+4. **Stretch:** show the result in decimal instead. Your `bin2bcd` only
+   takes 16 bits; what would a 32-bit version cost, and does it meet
+   timing at 100 MHz? (The book's chapter 5 build failed timing on exactly
+   this.)
 
 ## Running the testbench
 
 ```
 make lint M=m6
-make test M=m6                 # or T=mux, T=bcd
+make test M=m6                 # or T=mux, T=bcd, T=m6_calc
 make waves M=m6 T=mux
 ```
 
@@ -69,7 +78,7 @@ table**, so finish that first. The test compiles your m2 decoder and m3
 ## On the board
 
 ```
-make bit M=m6 && make program M=m6
+make bit M=m6 B=top && make program M=m6 B=top
 ```
 
 | SW15 | Display |
@@ -78,3 +87,8 @@ make bit M=m6 && make program M=m6
 | 1 | SW0–SW14 in decimal |
 
 This top reuses m2's decoder and m3's `strobe_gen` and `counter`.
+
+**The calculator** (`B=calc`, task 3): the same buttons as m5's calculator
+(BTNL +, BTNR −, BTNU ×, BTND ÷, BTNC =, CPU_RESET clears), with the result
+on the display and the switches mirrored on the LEDs. It reuses your m4
+button pipeline and m5 calculator.

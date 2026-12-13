@@ -63,12 +63,17 @@ pulse every N cycles that tells logic "act now".
 4. **Clock-enable generator** (`rtl/strobe_gen.sv`). Implement it and test
    the exact tick timing at every DIV the test runs.
 5. **1 Hz toggle** (`board/m3_top.sv`). Make LED1 toggle once per second.
+6. **A calculator that remembers** (`board/m3_calc.sv`). In m2, the
+   calculator's LEDs go dark when you let go of the button. Use your
+   `reg_en` to hold the last result (`make test M=m3 T=m3_calc`), then try
+   it on the board with `B=calc`. This reuses all of m2's calculator, so
+   finish that first.
 
 ## Running the testbench
 
 ```
 make lint M=m3
-make test M=m3                 # or T=reg_en, T=shift3, T=counter, T=strobe
+make test M=m3                 # or T=reg_en, T=shift3, T=counter, T=strobe, T=m3_calc
 make waves M=m3 T=strobe_gen-DIV5
 ```
 
@@ -87,17 +92,28 @@ a few cycles.
   How many clocks does the design have?
 - In `counter`, nothing is written for the "hold" case. Why is that safe in
   `always_ff` when it caused a latch in `always_comb`?
+- True or false: in sequential blocks you should use blocking assignments,
+  and in combinational blocks nonblocking ones. (From *The FPGA Programming
+  Handbook*, chapter 4.)
+- True or false: it's best to reset every flip-flop in a design. Which of
+  your registers actually need a reset? (Same chapter.)
+- In `m3_calc`, the buttons go straight from the pins into your register's
+  enable. What could go wrong with that? (Module 4 is about exactly this.)
 
 ## On the board
 
 ```
-make bit M=m3 && make program M=m3
+make bit M=m3 B=top && make program M=m3 B=top
 ```
 
 - **LED0** blinks (bit 26 of a free-running counter).
 - **LED8–LED15** count seconds in binary.
 - **LED1** toggles at 1 Hz once task 5 is done.
 - **CPU_RESET** (the red button) restarts everything.
+
+With `B=calc` (task 6): SW8–SW15 = A, SW0–SW7 = B, and the five buttons
+choose the operation as in m2's `B=calc`. The result stays on the LEDs after
+you let go; CPU_RESET clears it.
 
 After `make bit`, `timing_summary.rpt` now reports a WNS (worst negative
 slack) for the 100 MHz clock.

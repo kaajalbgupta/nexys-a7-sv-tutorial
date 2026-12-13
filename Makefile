@@ -8,6 +8,7 @@
 #   make xsim   M=m1 [GUI=1]       same testbench in the Vivado simulator
 #   make bit    M=m2 [B=adder]     Vivado batch: synth, place, route, reports, bitstream
 #   make program M=m2 [B=adder]    program the board with that bitstream
+#   make ila    M=m4               program it and open Vivado's ILA (GUI)
 #   make remote M=m2 [TARGET=test] from the Mac: rsync this repo, run make over ssh
 #
 # M can be a prefix (m2) or a full directory name (m2_combinational) or an
@@ -69,7 +70,8 @@ XDC        := $(XDC_$(BOARD_TOP))
 endif
 endif
 ALL_BOARD_TOPS  := $(or $(BOARD_TOPS),$(BOARD_TOP))
-board_srcs       = $(call abs,$(if $(BOARD_TOPS),$(BOARD_SRCS_$(1)),$(BOARD_SRCS)))
+# For lint: only the HDL sources (a board's .tcl files are IP scripts for Vivado).
+board_srcs       = $(call abs,$(filter %.sv %.v,$(if $(BOARD_TOPS),$(BOARD_SRCS_$(1)),$(BOARD_SRCS))))
 # Several board tops each get their own Vivado directory.
 VIVADO_DIR      := $(BUILD)/vivado$(if $(BOARD_TOPS),/$(BOARD_TOP))
 RTL_ABS        := $(call abs,$(RTL))
@@ -92,7 +94,7 @@ VERILATOR_LINT := verilator --lint-only -Wall --timing --quiet
 
 .PHONY: help
 help:
-	@sed -n '3,14p' $(ROOT)/Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,15p' $(ROOT)/Makefile | sed 's/^# \{0,1\}//'
 	@echo
 	@echo "Also: make setup | doctor | lint-all | test-all | term | hw-detect | remote-waves | clean"
 	@echo "Modules: $(notdir $(wildcard $(ROOT)/m[0-9]*_*))   examples: $(notdir $(wildcard $(ROOT)/examples/*))"
@@ -189,7 +191,7 @@ waves:
 # --------------------------------------------------------------------------
 # Vivado (non-project batch flow)
 # --------------------------------------------------------------------------
-.PHONY: bit program hw-detect
+.PHONY: bit program ila hw-detect
 bit:
 	$(need_m)
 	$(need_board)
@@ -204,8 +206,22 @@ program:
 	$(if $(BIT),,$(need_board))
 	$(eval BITFILE := $(or $(BIT),$(if $(M),$(VIVADO_DIR)/$(BOARD_TOP).bit)))
 	@if [ -z "$(BITFILE)" ] || [ ! -f "$(BITFILE)" ]; then echo "no bitstream '$(BITFILE)': run make bit M=... first (or pass BIT=...)"; exit 2; fi
+	$(eval LTXFILE := $(wildcard $(basename $(BITFILE)).ltx))
 	source $(VIVADO_SETTINGS) >/dev/null && cd $(ROOT)/build && \
-	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/program.tcl -tclargs $(BITFILE)
+	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/program.tcl -tclargs $(BITFILE) $(LTXFILE)
+
+# Program the board and open the hardware manager GUI on the design's ILA.
+# Needs a design that instantiates an ILA IP (see scripts/build.tcl), and a display.
+ila:
+	$(need_m)
+	$(need_board)
+	@if [ -z "$$DISPLAY" ]; then echo "no DISPLAY: run this from the PC's desktop session"; exit 2; fi
+	@if [ ! -f "$(VIVADO_DIR)/$(BOARD_TOP).ltx" ]; then \
+	  echo "no $(VIVADO_DIR)/$(BOARD_TOP).ltx: this design has no ILA, or make bit hasn't run"; exit 2; fi
+	source $(VIVADO_SETTINGS) >/dev/null && cd $(VIVADO_DIR) && \
+	  nohup vivado -mode gui -nojournal -log ila.log -source $(ROOT)/scripts/ila.tcl \
+	    -tclargs $(VIVADO_DIR)/$(BOARD_TOP).bit $(VIVADO_DIR)/$(BOARD_TOP).ltx >/dev/null 2>&1 &
+	@echo "Vivado hardware manager starting (log: $(VIVADO_DIR)/ila.log)"
 
 hw-detect:
 	mkdir -p $(ROOT)/build

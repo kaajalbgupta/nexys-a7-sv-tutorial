@@ -93,6 +93,9 @@ What you get from each step:
 - **`make term`** opens a 115200-baud terminal on the board's UART (module 7).
 - **`make lint-all` / `make test-all`** run every module.
 - **`make hw-detect`** lists JTAG devices (read-only).
+- **`make ila M=m4`** programs the board and opens Vivado's hardware manager
+  on the design's ILA (an IP core the board top instantiates; see
+  `m4_inputs/board/ila_m4.tcl`). It needs the PC's desktop session.
 
 **Vivado's simulator.** *The FPGA Programming Handbook* uses Vivado's
 built-in simulator (xsim) through the Vivado GUI. Here, `make xsim M=m1` runs
@@ -209,9 +212,11 @@ generate), a ones counter, signed add/subtract, and a multiplier.
 
 [m3_sequential/](m3_sequential/README.md): `always_ff`, nonblocking vs
 blocking assignment (seen in a waveform), reset, enables, counters, and
-clock-enable generators instead of divided clocks.
+clock-enable generators instead of divided clocks. Then your m2 calculator
+gets a register, so its result stays on the LEDs.
 
-- **Board:** blinky, a 1 Hz toggle, and a seconds counter.
+- **Board:** blinky, a 1 Hz toggle, and a seconds counter (`B=top`); the
+  calculator with memory (`B=calc`).
 
 ## Module 4: Real-world inputs
 
@@ -220,22 +225,28 @@ synchronizer, a debouncer, and an edge detector, tested against a simulated
 bouncy button.
 
 - **Board:** a button-press counter, with a switch that bypasses the
-  debouncer so you can see bouncing.
+  debouncer so you can see bouncing. Then the ILA, Vivado's on-chip logic
+  analyzer, captures a real bounce (`make ila M=m4`).
 
 ## Module 5: State machines
 
 [m5_fsm/](m5_fsm/README.md): `typedef enum` states and Moore vs Mealy
 outputs. You'll build a traffic light with a
-pedestrian button, plus a PWM dimmer.
+pedestrian button, plus a PWM dimmer. Then the FPGA Programming Handbook's
+chapter 5 pocket calculator: a package, a non-restoring divider state
+machine, and the calculator FSM that waits for it.
 
-- **Board:** the two RGB LEDs.
+- **Board:** the two RGB LEDs (`B=top`); the calculator on the LEDs
+  (`B=calc`).
 
 ## Module 6: 7-segment display
 
 [m6_sevenseg/](m6_sevenseg/README.md): a multiplexed 8-digit driver
-built from your earlier modules, plus binary-to-BCD conversion.
+built from your earlier modules, plus binary-to-BCD conversion. Then the
+module 5 calculator on the display.
 
-- **Board:** hex or decimal display of the switches, and a seconds counter.
+- **Board:** hex or decimal display of the switches, and a seconds counter
+  (`B=top`); the calculator with all 32 bits on the display (`B=calc`).
 
 ## Module 7: UART
 

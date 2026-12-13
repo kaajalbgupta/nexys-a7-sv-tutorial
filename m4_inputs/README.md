@@ -56,6 +56,9 @@ module 7.
    with a test why the debouncer is needed.
 5. **Reset** (`board/m4_top.sv`): give the board a properly synchronized
    reset.
+6. **Watch a real button bounce** with the ILA, Vivado's on-chip logic
+   analyzer (*The FPGA Programming Handbook*, chapter 4, pp. 134–139). See
+   *Using the ILA* below.
 
 ## Running the testbench
 
@@ -83,6 +86,13 @@ The debouncer and pipeline tests use `STABLE_CYCLES = 16`.
   synchronizer?
 - Your debouncer uses `STABLE_CYCLES = 1_000_000` on the board. What's the
   slowest button-press rate it can still count reliably?
+- What are the most common ways to synchronize a signal into a clock
+  domain, and which ones can carry a multi-bit value safely? (*The FPGA
+  Programming Handbook*, chapter 4.)
+- When do you need a debouncer, and when is a synchronizer alone enough?
+- The ILA samples `btn_raw` on the 100 MHz clock, but `btn_raw` comes
+  straight from the pin. Can the ILA show you metastability? What can it
+  show?
 
 ## On the board
 
@@ -93,3 +103,41 @@ make bit M=m4 && make program M=m4
 - **BTNC** (centre button): each press adds 1 to the binary count on LED0–LED15.
 - **SW0 = 1** bypasses the debouncer.
 - **CPU_RESET** clears the count.
+
+## Using the ILA
+
+An ILA is a logic analyzer built into your design: it samples chosen
+signals on the design's own clock, stores them in block RAM, and sends
+them over JTAG to Vivado for display. `m4_top.sv` already instantiates
+one, `ila_m4`, watching four signals: `btn_raw` (the pin), `level`,
+`press` and `count`. `board/ila_m4.tcl` describes it (number of probes,
+their widths, 4096 samples deep), and `make bit` generates it and writes a
+probe file `m4_top.ltx` next to the bitstream.
+
+```
+make bit M=m4
+make ila M=m4      # programs the board and opens the hardware manager (needs the PC's desktop)
+```
+
+In the `hw_ila_1` window:
+
+1. **Trigger:** in *Trigger Setup*, add `btn_raw` and set it to *R* (rising
+   edge). Press *Run Trigger* (▶), then press BTNC. The waveform shows
+   about 41 µs around the moment the button first closed (4096 samples at
+   100 MHz).
+2. **Too short?** A bounce can last milliseconds. Turn on *Capture Setup*:
+   add `btn_raw` with the condition *B* (either edge), and set *Capture
+   mode* to BASIC. Now the ILA stores a sample only when `btn_raw`
+   changes, so 4096 samples cover the whole bounce. How many edges does one
+   press produce? Over how long?
+3. **Compare** with SW0 = 1 (debouncer bypassed): trigger on `press` and
+   count how many pulses one physical press gives. Then with SW0 = 0.
+4. Does what you saw match `tb/bouncy.py`'s simulated button? If not,
+   change the model to match your board.
+
+The ILA isn't free: compare the LUT and flip-flop counts in the build
+summary with and without it (comment out the instance and remove
+`board/ila_m4.tcl` from `BOARD_SRCS` in `module.mk`). To probe something else, add a probe in `board/ila_m4.tcl` (number and
+width) and connect it in `m4_top.sv`. (The book marks signals with
+`(* mark_debug *)` instead, but that needs a paid Vivado license; the ILA
+IP doesn't.)
