@@ -15,11 +15,21 @@ module button_pipeline #(
     output logic level,      // clean (or, in bypass, synchronized) level
     output logic press       // one-cycle pulse per press
 );
-    // TODO(task 4): instantiate your sync2, debounce and rise_detect.
-    // ---- placeholder: replace this block with your design ----
-    assign level = 1'b0;
-    assign press = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, btn_async, bypass, STABLE_CYCLES[0]};
-    // ---- end placeholder ----
+    logic btn_sync;
+    sync2 u_sync2(.clk, .d(btn_async), .q(btn_sync));
+    logic debounced_btn_sync;
+    debounce #(.STABLE_CYCLES) u_debounce(.clk, .rst, .d(btn_sync), .q(debounced_btn_sync));
+    logic bypassed_press;
+    logic unbypassed_press;
+    rise_detect u_rise_detect(.clk, .rst, .d(debounced_btn_sync), .pulse(unbypassed_press));
+    rise_detect u_bypassed_rise_detect(.clk, .rst, .d(btn_sync), .pulse(bypassed_press));
+    always_comb begin 
+        if (bypass == '0) begin 
+            level = debounced_btn_sync;
+            press = unbypassed_press;
+        end else begin 
+            level = btn_sync;
+            press = bypassed_press;
+        end
+    end
 endmodule

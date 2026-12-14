@@ -8,7 +8,7 @@
 #   make xsim   M=m1 [GUI=1]       same testbench in the Vivado simulator
 #   make bit    M=m2 [B=adder]     Vivado batch: synth, place, route, reports, bitstream
 #   make program M=m2 [B=adder]    program the board with that bitstream
-#   make ila    M=m4               program it and open Vivado's ILA (GUI)
+#   make ila    M=m4 B=top         program it and open Vivado's ILA (GUI)
 #   make remote M=m2 [TARGET=test] from the Mac: rsync this repo, run make over ssh
 #
 # M can be a prefix (m2) or a full directory name (m2_combinational) or an

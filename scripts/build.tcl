@@ -54,6 +54,12 @@ report_timing_summary -max_paths 10 -file $outdir/timing_summary.rpt
 report_utilization    -file $outdir/utilization.rpt
 report_drc            -file $outdir/drc.rpt
 report_methodology    -file $outdir/methodology.rpt
+# Designs with more than one clock: which paths cross between clocks, and
+# does Vivado recognise each crossing as safely synchronized?
+if {[llength [get_clocks -quiet]] > 1} {
+    report_clock_interaction -file $outdir/clock_interaction.rpt
+    report_cdc -details      -file $outdir/cdc.rpt
+}
 
 # --- Summary -----------------------------------------------------------------
 set worst [get_timing_paths -max_paths 1 -nworst 1 -setup]

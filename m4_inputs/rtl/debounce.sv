@@ -10,10 +10,19 @@ module debounce #(
     input  logic d,
     output logic q
 );
-    // TODO(task 2)
-    // ---- placeholder: replace this block with your design ----
-    assign q = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, d, STABLE_CYCLES[0]};
-    // ---- end placeholder ----
+    logic[31:0] num_cycles;
+    logic prev_value;
+    always_ff @(posedge clk) begin 
+        prev_value <= d;
+        if (rst == 1'b1) begin 
+            q <= '0;
+            num_cycles <= 1'b1;
+        end
+        else begin 
+            if (d == prev_value) begin 
+                num_cycles <= num_cycles + 1;
+                if (num_cycles + 1 >= STABLE_CYCLES) q <= d;
+            end else num_cycles <= 1'b1;
+        end
+    end
 endmodule

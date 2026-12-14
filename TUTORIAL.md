@@ -93,7 +93,7 @@ What you get from each step:
 - **`make term`** opens a 115200-baud terminal on the board's UART (module 7).
 - **`make lint-all` / `make test-all`** run every module.
 - **`make hw-detect`** lists JTAG devices (read-only).
-- **`make ila M=m4`** programs the board and opens Vivado's hardware manager
+- **`make ila M=m4 B=top`** programs the board and opens Vivado's hardware manager
   on the design's ILA (an IP core the board top instantiates; see
   `m4_inputs/board/ila_m4.tcl`). It needs the PC's desktop session.
 
@@ -216,7 +216,8 @@ clock-enable generators instead of divided clocks. Then your m2 calculator
 gets a register, so its result stays on the LEDs.
 
 - **Board:** blinky, a 1 Hz toggle, and a seconds counter (`B=top`); the
-  calculator with memory (`B=calc`).
+  calculator with memory (`B=calc`); a calculator that remembers the
+  operation instead (`B=alt_calc`).
 
 ## Module 4: Real-world inputs
 
@@ -226,7 +227,9 @@ bouncy button.
 
 - **Board:** a button-press counter, with a switch that bypasses the
   debouncer so you can see bouncing. Then the ILA, Vivado's on-chip logic
-  analyzer, captures a real bounce (`make ila M=m4`).
+  analyzer, captures a real bounce (`make ila M=m4 B=top`).
+- **Two clock domains:** an MMCM makes a second clock, and a counter crosses
+  from 100 MHz to 65 MHz by Gray code and by handshake (`B=cdc`).
 
 ## Module 5: State machines
 

@@ -17,9 +17,8 @@ module m4_top (
     logic clk, rst;
     assign clk = CLK100MHZ;
 
-    // ---- placeholder (task 5): replace with a properly synchronized reset ----
-    assign rst = ~CPU_RESETN;
-    // ---- end placeholder ----
+    logic rst;
+    sync2 u_sync2_rst(.clk, .d(CPU_RESETN), .q(rst));
 
     logic btn_raw;            // the pin, sampled as-is
     logic press, level;

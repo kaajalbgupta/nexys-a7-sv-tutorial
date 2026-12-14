@@ -19,8 +19,8 @@ Ground rules for every addition:
 |---|---|---|---|
 | 1–2 Architectures, tools | Project 1: switches to LEDs | m1 | covered |
 | 3 Combinational logic | Project 2: LOD, ones count, add/sub, multiplier, calculator | m2 tasks 6–9 | **added** |
-| 4 Counting button presses | Project 3: 7-segment counter, debouncing, ILA, CDC; challenge: calculator on the display | m3, m4, m6 | **added**: m3 task 6, m4 task 6 (ILA) and questions, m6 task 3; multi-bit CDC still to do |
-| 5 Let's build a calculator | Project 4: FSM calculator with divider; Project 5: traffic light, PWM | m5 | **added**: m5 tasks 5–9; MMCM still to do |
+| 4 Counting button presses | Project 3: 7-segment counter, debouncing, ILA, CDC; challenge: calculator on the display | m3, m4, m6 | **added**: m3 tasks 6–7, m4 task 6 (ILA), m4 task 7 (multi-bit CDC, with an MMCM) and questions, m6 task 3 |
+| 5 Let's build a calculator | Project 4: FSM calculator with divider; Project 5: traffic light, PWM | m5 | **added**: m5 tasks 5–9; the MMCM went into m4 task 7 instead |
 | 6 FPGA resources | Projects 6–7: PDM microphone, BRAM, FIFO, temperature sensor (I2C) | new module | not started |
 | 7 Math, parallelism, pipelining | Projects 8–9: fixed point, floating point, pipelining | new module | not started |
 | 8 AXI | Project 10: AXI streaming IP, IP Integrator | — | optional (Vivado GUI flow) |
@@ -44,15 +44,17 @@ challenge as m6 task 3 (the calculator on the display). Still to do:
   `m4_inputs/board/ila_m4.tcl`), and `make ila` opens the hardware manager
   on it; any later module can do the same. (`mark_debug` insertion needs a
   paid license; the ILA IP doesn't.)
-- **Passing data between clock domains** (pp. 140–145): m4 synchronizes one
-  bit. Add a multi-bit handshake (or Gray-coded counter) across two clocks.
-  It pairs with the MMCM below.
+- ~~**Passing data between clock domains** (pp. 140–145)~~: done, as m4
+  task 7. `gray_cdc` and `handshake_cdc` carry a counter from 100 MHz to
+  65 MHz; the tests run two unrelated clocks and check the crossing bus by
+  name (one bit per change; steady around every capture). The board build
+  (`B=cdc`) also writes `cdc.rpt` and `clock_interaction.rpt`.
 
 ### m5: state machines (ch. 5, pp. 149–190)
 
 Done: tasks 5–9 (package, divider, calculator FSM, board, signed-numbers
 stretch), with Clear on CPU_RESET so BTND can divide (the book's
-question 4). Still to do: the MMCM.
+question 4). The MMCM went into m4 task 7, where a second clock is needed.
 
 - **The FSM calculator** (Project 4, pp. 161–174): m2's calculator rebuilt
   with registered operands and an operation entered over several button
@@ -62,8 +64,9 @@ question 4). Still to do: the MMCM.
   cycle-by-cycle timing can be checked.
 - **SystemVerilog packages** (pp. 161–165): move shared types, such as the
   calculator's op enum, into a package.
-- **An MMCM** (pp. 169–174): generate a second clock frequency. The first
-  time the tutorial has two clocks.
+- ~~**An MMCM** (pp. 169–174)~~: done in m4 task 7
+  (`m4_inputs/board/clk_wiz_m4.tcl`), since that's where two clocks are
+  first needed.
 
 ### New module: memory and on-board sensors (ch. 6, pp. 191–232)
 
