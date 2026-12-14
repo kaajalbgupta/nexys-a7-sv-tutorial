@@ -16,9 +16,7 @@ module m4_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-
-    logic rst;
-    sync2 u_sync2_rst(.clk, .d(CPU_RESETN), .q(rst));
+    sync2 u_sync2_rst(.clk, .d(~CPU_RESETN), .q(rst));
 
     logic btn_raw;            // the pin, sampled as-is
     logic press, level;

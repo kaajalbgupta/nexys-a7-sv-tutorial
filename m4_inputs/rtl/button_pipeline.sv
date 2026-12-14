@@ -18,18 +18,7 @@ module button_pipeline #(
     logic btn_sync;
     sync2 u_sync2(.clk, .d(btn_async), .q(btn_sync));
     logic debounced_btn_sync;
-    debounce #(.STABLE_CYCLES) u_debounce(.clk, .rst, .d(btn_sync), .q(debounced_btn_sync));
-    logic bypassed_press;
-    logic unbypassed_press;
-    rise_detect u_rise_detect(.clk, .rst, .d(debounced_btn_sync), .pulse(unbypassed_press));
-    rise_detect u_bypassed_rise_detect(.clk, .rst, .d(btn_sync), .pulse(bypassed_press));
-    always_comb begin 
-        if (bypass == '0) begin 
-            level = debounced_btn_sync;
-            press = unbypassed_press;
-        end else begin 
-            level = btn_sync;
-            press = bypassed_press;
-        end
-    end
+    debounce #(.STABLE_CYCLES(STABLE_CYCLES)) u_debounce(.clk, .rst, .d(btn_sync), .q(debounced_btn_sync));
+    assign level = bypass ? btn_sync : debounced_btn_sync;
+    rise_detect u_rise_detect(.clk, .rst, .d(level), .pulse(press));
 endmodule
