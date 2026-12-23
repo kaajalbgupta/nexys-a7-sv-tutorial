@@ -26,16 +26,28 @@ VIVADO_SETTINGS ?= $(TOOLS)/Xilinx/2026.2/Vivado/settings64.sh
 PART            ?= xc7a100tcsg324-1
 VENV            := $(ROOT)/.venv
 PY              := $(VENV)/bin/python
+OS              := $(shell uname -s)
 
 # Make works without sourcing anything (important for `ssh ... bash -lc make`).
 # Only OSS CAD Suite's bin/ is added -- never its `environment` script, which
 # would replace Python with its own.
 export PATH := $(VENV)/bin:$(TOOLS)/bin:$(OSS_CAD_SUITE)/bin:$(PATH)
+ifeq ($(OS),Darwin)
+# macOS tools come from the native (arm64) Homebrew. It goes first because an x86_64
+# Homebrew in /usr/local can't be mixed with it: linking against cocotb would fail.
+export PATH := $(VENV)/bin:/opt/homebrew/bin:$(PATH)
+LZ4_PREFIX ?= /opt/homebrew/opt/lz4
+LZ4_LIB    := $(LZ4_PREFIX)/lib
+# Shell settings meant for other projects must not leak into the simulator build.
+unexport VERILATOR_ROOT CFLAGS CXXFLAGS CPPFLAGS LDFLAGS CC CXX
+else
 # Verilator's FST writer #includes <lz4.h>; scripts/install_tools.sh unpacks the
 # header into ~/tools/lz4 (Ubuntu only ships the runtime library by default).
 LZ4_PREFIX ?= $(TOOLS)/lz4/usr
+LZ4_LIB    := $(LZ4_PREFIX)/lib/x86_64-linux-gnu
+endif
 export CPATH        := $(LZ4_PREFIX)/include$(if $(CPATH),:$(CPATH))
-export LIBRARY_PATH := $(LZ4_PREFIX)/lib/x86_64-linux-gnu$(if $(LIBRARY_PATH),:$(LIBRARY_PATH))
+export LIBRARY_PATH := $(LZ4_LIB)$(if $(LIBRARY_PATH),:$(LIBRARY_PATH))
 
 # --------------------------------------------------------------------------
 # Module resolution: M=m2 -> /…/m2_combinational, M=gray -> /…/examples/gray
@@ -90,6 +102,13 @@ define need_board
 	@if [ -z "$(BOARD_TOP)" ]; then echo "$(MNAME) has no board top"; exit 2; fi
 endef
 
+define need_vivado
+	@if [ ! -f "$(VIVADO_SETTINGS)" ]; then \
+	  echo "error: '$@' needs Vivado, which isn't at $(VIVADO_SETTINGS)."; \
+	  if [ "$(OS)" = Darwin ]; then echo "Vivado doesn't run on macOS. Use the PC: make remote M=$(or $(M),m1) TARGET=$@"; fi; \
+	  exit 2; fi
+endef
+
 VERILATOR_LINT := verilator --lint-only -Wall --timing --quiet
 
 .PHONY: help
@@ -113,7 +132,7 @@ doctor:
 	@echo "pytest    : $$($(PY) -m pytest --version 2>&1 | head -1)"
 	@echo "surfer    : $$(command -v surfer >/dev/null && surfer --version 2>&1 | head -1 || echo missing)"
 	@echo "gtkwave   : $$(command -v gtkwave || echo missing)"
-	@f=$$(ls $(TOOLS)/lz4/usr/include/lz4.h /usr/include/lz4.h 2>/dev/null | head -1 || true); echo "lz4.h     : $${f:-missing}"
+	@f=$$(ls $(LZ4_PREFIX)/include/lz4.h /usr/include/lz4.h 2>/dev/null | head -1 || true); echo "lz4.h     : $${f:-missing}"
 	@echo "vivado    : $$(source $(VIVADO_SETTINGS) >/dev/null 2>&1 && vivado -version 2>&1 | head -1 || echo missing)"
 	@echo "uart      : $$(ls /dev/serial/by-id/*Digilent*if01* 2>/dev/null || echo 'not found (board unplugged?)')"
 
@@ -160,6 +179,7 @@ svtb:
 .PHONY: xsim
 xsim:
 	$(need_m)
+	$(need_vivado)
 	@if [ -z "$(SVTB)" ]; then echo "$(MNAME) has no plain SystemVerilog testbench"; exit 2; fi
 	mkdir -p $(BUILD)/xsim
 	source $(VIVADO_SETTINGS) >/dev/null && cd $(BUILD)/xsim && \
@@ -195,6 +215,7 @@ waves:
 bit:
 	$(need_m)
 	$(need_board)
+	$(need_vivado)
 	mkdir -p $(VIVADO_DIR)
 	source $(VIVADO_SETTINGS) >/dev/null && cd $(VIVADO_DIR) && \
 	  vivado -mode batch -nojournal -log vivado.log -notrace \
@@ -204,6 +225,7 @@ bit:
 # BIT=path overrides the bitstream; otherwise use the module's.
 program:
 	$(if $(BIT),,$(need_board))
+	$(need_vivado)
 	$(eval BITFILE := $(or $(BIT),$(if $(M),$(VIVADO_DIR)/$(BOARD_TOP).bit)))
 	@if [ -z "$(BITFILE)" ] || [ ! -f "$(BITFILE)" ]; then echo "no bitstream '$(BITFILE)': run make bit M=... first (or pass BIT=...)"; exit 2; fi
 	$(eval LTXFILE := $(wildcard $(basename $(BITFILE)).ltx))
@@ -215,6 +237,7 @@ program:
 ila:
 	$(need_m)
 	$(need_board)
+	$(need_vivado)
 	@if [ -z "$$DISPLAY" ]; then echo "no DISPLAY: run this from the PC's desktop session"; exit 2; fi
 	@if [ ! -f "$(VIVADO_DIR)/$(BOARD_TOP).ltx" ]; then \
 	  echo "no $(VIVADO_DIR)/$(BOARD_TOP).ltx: this design has no ILA, or make bit hasn't run"; exit 2; fi
@@ -224,6 +247,7 @@ ila:
 	@echo "Vivado hardware manager starting (log: $(VIVADO_DIR)/ila.log)"
 
 hw-detect:
+	$(need_vivado)
 	mkdir -p $(ROOT)/build
 	source $(VIVADO_SETTINGS) >/dev/null && cd $(ROOT)/build && \
 	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/hw_detect.tcl
@@ -248,7 +272,7 @@ term:
 REMOTE_HOST ?=
 REMOTE_DIR  ?= projects/sv-tutorial
 TARGET      ?= test
-RSYNC_EXCLUDES := --exclude .git/ --exclude build/ --exclude .venv/ --exclude __pycache__/ --exclude .pytest_cache/
+RSYNC_EXCLUDES := --exclude .git/ --exclude /build --exclude /.venv --exclude __pycache__/ --exclude .pytest_cache/
 .PHONY: remote remote-sync remote-waves
 remote-sync:
 	@if [ -z "$(REMOTE_HOST)" ]; then echo "set REMOTE_HOST in local.mk or on the command line"; exit 2; fi
@@ -279,5 +303,6 @@ lint-all:
 test-all:
 	@for m in $(MODULES); do echo "######## $$m"; $(MAKE) --no-print-directory test M=$$m PYTEST_ARGS=-q || true; done
 
+# On a Mac build/ is a link to a folder outside the repo (see scripts/setup.sh): keep the link.
 clean:
-	rm -rf $(ROOT)/build
+	@if [ -d $(ROOT)/build ]; then find $(ROOT)/build/ -mindepth 1 -maxdepth 1 -exec rm -rf {} +; fi

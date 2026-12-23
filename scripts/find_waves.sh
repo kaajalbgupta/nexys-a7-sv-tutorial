@@ -4,7 +4,7 @@
 set -euo pipefail
 dir=$1; filter=${2:-}
 [ -d "$dir" ] || { echo "no build output in $dir: run 'make test' first" >&2; exit 1; }
-f=$(find "$dir" \( -name '*.fst' -o -name '*.vcd' \) -path "*${filter}*" -printf '%T@ %p\n' 2>/dev/null \
-    | sort -nr | head -1 | cut -d' ' -f2-)
+f=$(find "$dir" \( -name '*.fst' -o -name '*.vcd' \) -path "*${filter}*" -print0 2>/dev/null \
+    | xargs -0 perl -MTime::HiRes=stat -e 'my %t = map { $_ => (stat $_)[9] } @ARGV; print((sort { $t{$b} <=> $t{$a} } @ARGV)[0] // "")')
 [ -n "$f" ] || { echo "no waveform matching '${filter}' in $dir: run 'make test' first" >&2; exit 1; }
 echo "$f"

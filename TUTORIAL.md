@@ -54,6 +54,9 @@ make setup     # installs missing tools, creates .venv, then runs `make doctor`
 | Vivado 2026.2 | `~/tools/Xilinx/2026.2` | Sourced only inside `make bit` / `make program` |
 
 The Makefile sets its own `PATH`, so you don't need to source anything.
+On a Mac, `make setup` uses Homebrew instead; see
+[Working from the Mac](#working-from-the-mac).
+
 `make doctor` prints every tool version and checks that the board's UART is
 visible.
 
@@ -133,9 +136,23 @@ from the Mac, use Surfer (`make remote-waves`).
 
 ## Working from the Mac
 
-The repo lives on the PC. From a copy on the Mac (for example
-`git clone <pc-host>:projects/sv-tutorial`), the Mac only needs `make`,
-`rsync` and `ssh`:
+Linting, tests and waveforms run on the Mac itself (Apple silicon, with
+[Homebrew](https://brew.sh) in `/opt/homebrew`). Clone the repo and use the same commands:
+
+```
+make setup                 # Homebrew: verilator, surfer, lz4, uv; then the Python venv
+make lint  M=m5
+make test  M=m5 T=traffic
+make waves M=m5 T=traffic
+```
+
+`make setup` turns `build` and `.venv` into links to folders outside the repo
+(`~/.cache/nexys-a7-sv-tutorial` and `~/.venvs/nexys-a7-sv-tutorial`), so the
+repo can live in Google Drive or iCloud without syncing generated files.
+
+Vivado doesn't run on macOS, so `make bit`, `program`, `ila`, `xsim` and `hw-detect`
+need the PC. Move your work between the two with git (commit, push, pull). To
+build or program from the Mac without committing, use the PC over ssh:
 
 ```
 make remote M=m3                  # rsync to the PC, then run `make test M=m3` there
@@ -160,10 +177,6 @@ and `.venv`, and it doesn't delete anything. So treat **one side as the
 place you edit**. If you edit on the PC too, commit and pull before syncing
 from the Mac, or the Mac's older copy will overwrite your PC edits.
 
-For `remote-waves`, install Surfer on the Mac: the `surfer_macos-aarch64` zip
-from the [Surfer releases](https://gitlab.com/surfer-project/surfer/-/releases).
-Put `surfer` on your PATH, or set `WAVE_VIEWER`.
-
 An alternative that avoids syncing altogether is to open the PC's repo
 directly with VS Code **Remote-SSH**; see below.
 
@@ -176,8 +189,8 @@ directly with VS Code **Remote-SSH**; see below.
 - **Python**
 
 The workspace settings point the extension at OSS CAD Suite's Verilator, so
-every `.sv` file is linted with `-Wall` when you open or save it. Use
-Remote-SSH from the Mac so the linter runs on the PC. Single-file lint uses
+every `.sv` file is linted with `-Wall` when you open or save it. (On a Mac,
+`make setup` links Homebrew's Verilator into the same place.) Single-file lint uses
 `-y` search paths that cover every module's `rtl/`, so a file that
 instantiates your earlier modules still lints on its own. `make lint` is the
 authoritative check.

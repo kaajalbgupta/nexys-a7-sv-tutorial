@@ -1,5 +1,6 @@
-/build/
-/.venv/
+# No trailing slash: on a Mac these are links (see scripts/setup.sh).
+/build
+/.venv
 __pycache__/
 *.pyc
 .pytest_cache/

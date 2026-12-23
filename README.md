@@ -1,7 +1,8 @@
 # sv-tutorial
 
 Hands-on SystemVerilog/FPGA tutorial for the Digilent Nexys A7-100T.
-Start with **[TUTORIAL.md](TUTORIAL.md)**.
+Start with **[TUTORIAL.md](TUTORIAL.md)**. Works on Ubuntu and on Apple silicon Macs
+(board builds need Vivado, so Ubuntu only).
 
 ```
 make setup              # once: tools (user-level), .venv with cocotb, then `make doctor`
