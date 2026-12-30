@@ -83,11 +83,14 @@ async def random_sequences(dut):
         if divides:
             sw = sw or 1                     # never divide by 0 here
         m.press(op, sw)
-        history.append(f"{op}({sw:#x})")
+        history.append(f"| {len(history) + 1:>3}. {op:<7} sw={sw:#06x}  want accum={m.accum:#010x}")
+        dut._log.info(history[-1])      # in sim.log even if the simulator stops
         await press(dut, op, sw, divides)
         got = as_int(dut.accum)
-        assert got == m.accum, (f"after {' '.join(history[-4:])}: accum={got:#010x}, "
-                                f"want {m.accum:#010x}")
+        history[-1] += f"  saw {got:#010x}" + ("" if got == m.accum else "  <--")
+        assert got == m.accum, (f"after press {len(history)}, {op}({sw:#x}): accum={got:#010x}, "
+                                f"want {m.accum:#010x}. Presses since reset (last 12):\n"
+                                + "\n".join(history[-12:]))
         # idle cycles in between do nothing
         for _ in range(random.randint(0, 2)):
             await mid_cycle(dut.clk)

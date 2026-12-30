@@ -32,12 +32,50 @@ module calculator (
     output logic        busy
 );
     import calc_pkg::*;
+    op_t pending;
+    logic division_done;
+    logic [31:0] unused_remainder;
+    logic [31:0] quotient;
+    logic start_division;
+    logic[31:0] divisor;
+    divider_nr #(.BITS(32)) u_divider(.clk, .rst, 
+                .start(start_division), .dividend(accum), .divisor, 
+                .done(division_done), .quotient, 
+                .remainder(unused_remainder));
 
-    // TODO(task 7)
-    // ---- placeholder: replace this block with your design ----
-    assign accum = '0;
-    assign busy  = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, sw, op_add, op_sub, op_mult, op_div, op_eq};
-    // ---- end placeholder ----
+    always_ff @(posedge clk) begin
+        if (rst) begin 
+            accum <= '0;
+            busy <= '0;
+            pending <= OP_NONE;
+            start_division <= '0;
+        end else if (busy) begin 
+            start_division <= 0;
+            if (division_done) begin 
+                busy <= '0;
+                accum <= quotient;
+            end
+        end else begin 
+            if (op_eq | op_add | op_sub | op_mult | op_div) begin
+                if (!op_eq & pending == OP_NONE) accum <= sw;
+                else begin 
+                    accum <= apply_op(pending, accum, sw);
+                    divisor <= sw;
+                    if (pending == OP_DIV) begin 
+                        busy <= 1;
+                        start_division <= 1;
+                    end
+                end
+            end
+
+            priority case (1'b1)
+                op_eq: pending <= OP_NONE;
+                op_add: pending <= OP_ADD;
+                op_sub: pending <= OP_SUB;
+                op_mult: pending <= OP_MULT;
+                op_div:  pending <= OP_DIV;
+                default: pending <= pending;
+            endcase
+        end
+    end
 endmodule

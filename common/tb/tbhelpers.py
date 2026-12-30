@@ -246,6 +246,8 @@ def _summarize_failures(results: Path, sim_log: Path, waves: Path) -> str:
             else:
                 # First line, plus any lines a test marked with "| " (like a diff).
                 first, *rest = (fail.get("message") or fail.get("type") or "").split("\n")
+                if "simulation ended prematurely" in first:
+                    first = "the simulator stopped before this test finished (see the SIM line below, or the log)"
                 lines.append(f"  FAIL {tc.get('name')}: {first}")
                 lines += [f"       {l.strip()}" for l in rest if l.strip().startswith("| ")]
     else:
