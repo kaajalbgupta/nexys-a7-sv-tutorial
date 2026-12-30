@@ -124,5 +124,5 @@ module 4, so both need to be finished.
 
 **The calculator** (`B=calc`): SW0–SW15 is the number you're entering. BTNL
 +, BTNR −, BTNU ×, BTND ÷, BTNC =, and CPU_RESET clears. The LEDs show the
-low 16 bits of the result; module 6 shows all 32 bits on the display. If the lights misbehave, `make test` in
+low 16 bits of the result; module 7 shows all 32 bits on the display. If the lights misbehave, `make test` in
 m3 and m4 first.

@@ -2,7 +2,7 @@
 //   SW[15:0]   the number you're entering (unsigned)
 //   BTNL  +    BTNR  -    BTNU  *    BTND  /    BTNC  =
 //   CPU_RESETN (red button) clears
-//   LED[15:0]  the low 16 bits of the result; module 6 shows all 32 bits on
+//   LED[15:0]  the low 16 bits of the result; module 7 shows all 32 bits on
 //              the 7-segment display
 // Every button goes through your module-4 button_pipeline, so each press is
 // one clean 1-cycle pulse.

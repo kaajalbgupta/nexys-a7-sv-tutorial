@@ -1,7 +1,7 @@
-"""Expected 7-segment patterns, shared by module 2's and module 6's tests.
+"""Expected 7-segment patterns, shared by module 2's and module 7's tests.
 
 TODO(task 4): fill in SEG_N: digit 0-7 -> the ACTIVE-LOW 7-bit seg_n
-pattern (bit 0 = segment a ... bit 6 = segment g). Module 6 needs 0-F; you'll
+pattern (bit 0 = segment a ... bit 6 = segment g). Module 7 needs 0-F; you'll
 add 0x8-0xF then.
 
 To see what you've written, run from the repo root:

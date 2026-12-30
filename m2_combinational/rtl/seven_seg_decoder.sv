@@ -10,7 +10,7 @@
 //        ddd
 //
 // The Nexys A7 cathodes are ACTIVE-LOW: a segment lights when its bit is 0.
-// b and d are displayed in lowercase. Module 6 reuses this decoder.
+// b and d are displayed in lowercase. Module 7 reuses this decoder.
 module seven_seg_decoder (
     input  logic [2:0] hex,
     output logic [6:0] seg_n

@@ -253,7 +253,7 @@ hw-detect:
 	  vivado -mode batch -nojournal -nolog -notrace -source $(ROOT)/scripts/hw_detect.tcl
 
 # --------------------------------------------------------------------------
-# UART terminal (m7): the FT2232's second interface is the USB-UART bridge.
+# UART terminal (m8): the FT2232's second interface is the USB-UART bridge.
 # --------------------------------------------------------------------------
 UART_DEV ?= $(firstword $(wildcard /dev/serial/by-id/*Digilent*if01-port0))
 BAUD     ?= 115200

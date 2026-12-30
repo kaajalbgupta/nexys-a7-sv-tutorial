@@ -3,7 +3,7 @@
 //   SW[15:8] = which digits are on (SW8 = rightmost digit ... SW15 = leftmost)
 //   LED      = the switches, for reference
 // Every digit that's on shows the same pattern: all digits share the segment
-// lines CA-CG. Module 6 time-multiplexes them to show different digits.
+// lines CA-CG. Module 7 time-multiplexes them to show different digits.
 module m2_seg (
     input  logic [15:0] SW,
     output logic [15:0] LED,

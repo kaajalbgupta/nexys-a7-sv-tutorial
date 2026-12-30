@@ -1,12 +1,11 @@
 # SystemVerilog on the Nexys A7: a hands-on tutorial
 
 Ten modules take you from "a wire between a switch and an LED" to "tilt the
-board and a square moves on a VGA monitor", then
-on to the memories a CPU needs. Each module gives you:
+board and a square moves on a VGA monitor". Each module gives you:
 
 - a README with the module's goal, what's new in it (and what to read), a
   numbered task list, and how to run its testbench. The task lists get
-  vaguer as the modules go on: by module 9 you're given a spec and expected
+  vaguer as the modules go on: by module 10 you're given a spec and expected
   to work out the rest.
 - RTL skeletons: the module's ports and a behavioural spec in the header,
   plus a placeholder block that drives constant outputs. They lint clean and
@@ -33,9 +32,9 @@ one, ask for it.
 - [Editor setup](#editor-setup)
 - Modules: [1](#module-1-basics) · [2](#module-2-combinational-building-blocks) ·
   [3](#module-3-sequential-logic) · [4](#module-4-real-world-inputs) ·
-  [5](#module-5-state-machines) · [6](#module-6-7-segment-display) ·
-  [7](#module-7-uart) · [8](#module-8-vga) · [9](#module-9-spi-accelerometer) ·
-  [10](#module-10-memories)
+  [5](#module-5-state-machines) · [6](#module-6-memories) ·
+  [7](#module-7-7-segment-display) · [8](#module-8-uart) · [9](#module-9-vga) ·
+  [10](#module-10-spi-accelerometer)
 - [Reading list](#reading-list)
 
 ## Setup
@@ -95,7 +94,7 @@ What you get from each step:
   The console ends with a summary of LUT, flip-flop and **latch** counts, and
   whether timing was met.
 - **`make svtb M=m1`** runs module 1's plain SystemVerilog testbench.
-- **`make term`** opens a 115200-baud terminal on the board's UART (module 7).
+- **`make term`** opens a 115200-baud terminal on the board's UART (module 8).
 - **`make lint-all` / `make test-all`** run every module.
 - **`make hw-detect`** lists JTAG devices (read-only).
 - **`make ila M=m4 B=top`** programs the board and opens Vivado's hardware manager
@@ -160,7 +159,7 @@ build or program from the Mac without committing, use the PC over ssh:
 make remote M=m3                  # rsync to the PC, then run `make test M=m3` there
 make remote M=m3 TARGET=lint
 make remote M=m3 TARGET="bit program"
-make remote M=m7 TARGET=term      # interactive UART terminal over ssh -t
+make remote M=m8 TARGET=term      # interactive UART terminal over ssh -t
 make remote-waves M=m3 T=counter  # copy the newest FST back and open it in Surfer on the Mac
 ```
 
@@ -257,47 +256,46 @@ machine, and the calculator FSM that waits for it.
 - **Board:** the two RGB LEDs (`B=top`); the calculator on the LEDs
   (`B=calc`).
 
-## Module 6: 7-segment display
+## Module 6: Memories
 
-[m6_sevenseg/](m6_sevenseg/README.md): a multiplexed 8-digit driver
+[m6_memory/](m6_memory/README.md): block RAM and distributed RAM, inferred
+from your RTL. You'll build a RAM, a ROM loaded from a file, the RISC-V
+register file, and a FIFO. These are the memories a CPU needs.
+
+- **Board:** read and write a RAM with the switches (`B=ram`); a light show
+  stored in a ROM (`B=show`).
+
+## Module 7: 7-segment display
+
+[m7_sevenseg/](m7_sevenseg/README.md): a multiplexed 8-digit driver
 built from your earlier modules, plus binary-to-BCD conversion. Then the
 module 5 calculator on the display.
 
 - **Board:** hex or decimal display of the switches, and a seconds counter
   (`B=top`); the calculator with all 32 bits on the display (`B=calc`).
 
-## Module 7: UART
+## Module 8: UART
 
-[m7_uart/](m7_uart/README.md): TX, then RX, then echo, at 115200 baud through the onboard USB-UART bridge, with a
+[m8_uart/](m8_uart/README.md): TX, then RX, then echo, at 115200 baud through the onboard USB-UART bridge, with a
 valid/ready handshake.
 
 - **Board:** type in `make term` and see each character echoed and shown on
   the LEDs.
 
-## Module 8: VGA
+## Module 9: VGA
 
-[m8_vga/](m8_vga/README.md): a 640×480@60 timing generator, colour bars, and
+[m9_vga/](m9_vga/README.md): a 640×480@60 timing generator, colour bars, and
 a moving square with signed velocity, using the board's 4 bits per channel.
 The testbench grabs whole frames into PNGs.
 
 - **Board:** any VGA monitor.
 
-## Module 9: SPI accelerometer
+## Module 10: SPI accelerometer
 
-[m9_spi_accel/](m9_spi_accel/README.md): an SPI mode-0 master and an ADXL362
-controller FSM. Tilting the board moves the module-8 square.
+[m10_spi_accel/](m10_spi_accel/README.md): an SPI mode-0 master and an ADXL362
+controller FSM. Tilting the board moves the module-9 square.
 
 - **Board:** tilt readings on the LEDs, and the square on VGA.
-
-## Module 10: Memories
-
-[m10_memory/](m10_memory/README.md): block RAM and distributed RAM, inferred
-from your RTL. You'll build a RAM, a ROM loaded from a file, the RISC-V
-register file, and a FIFO. It only needs modules 1–5, so you can do it before
-6–9.
-
-- **Board:** read and write a RAM with the switches (`B=ram`); a light show
-  stored in a ROM (`B=show`).
 
 ---
 
@@ -307,9 +305,9 @@ register file, and a FIFO. It only needs modules 1–5, so you can do it before
 |---|---|
 | Harris & Harris, *Digital Design and Computer Architecture, RISC-V Edition*, ch. 4 (and parts of ch. 3) | The SystemVerilog reference for this tutorial. Each module names the sections by topic. |
 | [HDLBits](https://hdlbits.01xz.net/wiki/Problem_sets) | Short drills. Each module links specific problems (all links checked). |
-| *The FPGA Programming Handbook*, 2nd ed. (Packt), [repo](https://github.com/PacktPublishing/The-FPGA-Programming-Handbook-Second-Edition) | Same board, same language. Chapters 2–5, 10 and 12 map onto modules 1–9; [BOOK_ROADMAP.md](BOOK_ROADMAP.md) lists what the other chapters will add. Its code is complete solutions. The first edition's repo, [Learn-FPGA-Programming](https://github.com/PacktPublishing/Learn-FPGA-Programming), is the older *FPGA Programming for Beginners*. |
-| [Project F](https://projectf.io/tutorials/) | VGA and graphics (module 8), and Nexys A7 blinky. |
-| [ZipCPU](https://zipcpu.com/tutorial/) | Clock enables, synchronizers, debouncing, UART (modules 3, 4, 7). |
+| *The FPGA Programming Handbook*, 2nd ed. (Packt), [repo](https://github.com/PacktPublishing/The-FPGA-Programming-Handbook-Second-Edition) | Same board, same language. Chapters 2–5, 10 and 12 map onto modules 1–5 and 7–10, and part of chapter 6 onto module 6; [BOOK_ROADMAP.md](BOOK_ROADMAP.md) lists what the other chapters will add. Its code is complete solutions. The first edition's repo, [Learn-FPGA-Programming](https://github.com/PacktPublishing/Learn-FPGA-Programming), is the older *FPGA Programming for Beginners*. |
+| [Project F](https://projectf.io/tutorials/) | VGA and graphics (module 9), and Nexys A7 blinky. |
+| [ZipCPU](https://zipcpu.com/tutorial/) | Clock enables, synchronizers, debouncing, UART (modules 3, 4, 8). |
 | [Nexys A7 reference manual](https://digilent.com/reference/programmable-logic/nexys-a7/reference-manual) | How every peripheral is wired. |
 | [Verilator warnings](https://verilator.org/guide/latest/warnings.html) | What each lint warning means. |
 | [cocotb runner docs](https://docs.cocotb.org/en/stable/runner.html) | How `run_sim` builds and runs tests. |

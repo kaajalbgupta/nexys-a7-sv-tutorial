@@ -11,7 +11,7 @@ Almost every digital design is built from a handful of combinational parts:
 
 Each of these is a pure function of the current inputs. Here you'll write
 each one once, carefully, and test it thoroughly. Later modules reuse them,
-and module 6 drives the 8-digit display with the 7-segment decoder you write
+and module 7 drives the 8-digit display with the 7-segment decoder you write
 here.
 
 You'll also meet the most common beginner bug in HDL: the **inferred latch**.
@@ -74,7 +74,7 @@ mismatches; treat those warnings as bugs.
    utilization after `make bit`.
 4. **7-segment decoder** (`rtl/seven_seg_decoder.sv`). Make `hex` a 3-bit
    input and decode the digits 0–7. Fill in `SEG_N` in `tb/seg_table.py` for
-   the same digits. Module 6 reuses both, and needs 0–F: you'll widen the
+   the same digits. Module 7 reuses both, and needs 0–F: you'll widen the
    input to 4 bits and add 8–F then.
 5. **Latches** (`rtl/prio_enc.sv`). Implement and test the priority encoder.
    Then break it so it infers a latch, and observe what `make lint` and a
@@ -160,6 +160,6 @@ make bit M=m2 B=adder && make program M=m2 B=adder
 | `calc` | SW8–SW15 = A, SW0–SW7 = B; hold a button | BTNC A×B, BTNU leading one, BTND count of ones, BTNL A+B, BTNR A−B (signed); none = off |
 
 On `seg`, every lit digit shows the same thing: the digits share their
-segment lines, so different values per digit needs module 6's multiplexing.
+segment lines, so different values per digit needs module 7's multiplexing.
 
 For the adder: try 0xFF + 0x01 and then hold BTNC. Do the LEDs match your test's model?

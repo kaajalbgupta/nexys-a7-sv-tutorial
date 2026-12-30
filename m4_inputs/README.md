@@ -20,7 +20,7 @@ needs.
 
 You'll use this input stage (synchronize → debounce → detect edges) for every
 button from here on, and the synchronizer again for the UART receiver in
-module 7.
+module 8.
 
 ## Read / Watch
 
