@@ -7,10 +7,12 @@ module pwm #(
     input  logic [WIDTH-1:0] duty,
     output logic             out
 );
-    // TODO(task 3)
-    // ---- placeholder: replace this block with your design ----
-    assign out = 1'b0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, duty};
-    // ---- end placeholder ----
+   logic[WIDTH:0] duty_cycles_finished;
+
+   always_ff @(posedge clk) begin
+    if (rst | duty_cycles_finished >= 2 << (WIDTH - 1)) duty_cycles_finished <= 1;
+    else duty_cycles_finished <= duty_cycles_finished + 1;
+   end
+
+   assign out = (duty_cycles_finished <= duty);
 endmodule

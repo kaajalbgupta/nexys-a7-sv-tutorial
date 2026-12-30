@@ -6,7 +6,7 @@ periods. Draw out.
 import cocotb
 import pytest
 
-from tbhelpers import as_int, mid_cycle, run_sim, setup_clocked, todo
+from tbhelpers import as_int, mid_cycle, run_sim, setup_clocked
 
 
 async def high_cycles(dut, cycles: int) -> int:
@@ -29,10 +29,21 @@ async def smoke_half(dut):
 
 @cocotb.test()
 async def every_duty(dut):
+    """Each duty from 0 to the maximum: out is high for exactly duty cycles per period."""
     period = 2 ** len(dut.duty)
     dut.duty.value = 0
     await setup_clocked(dut)
-    todo(f"task 3: test every duty value (period {period})")
+    wrong = []
+    for duty in range(period):
+        dut.duty.value = duty
+        await mid_cycle(dut.clk, period)    # let the new duty settle in
+        # Three periods in a row, so a wrong period length shows up too.
+        got = [await high_cycles(dut, period) for _ in range(3)]
+        if got != [duty] * 3:
+            wrong.append(f"| duty {duty:>2}: want {duty:>2} high in each period, saw {got}")
+    assert not wrong, (
+        f"{len(wrong)} of {period} duty values wrong (period = {period} cycles)\n"
+        + "\n".join(wrong))
 
 
 @pytest.mark.parametrize("width", [4])

@@ -15,10 +15,12 @@ package calc_pkg;
     // wrapping to 32 bits. Any other op returns acc unchanged. (Division
     // takes many cycles, so it can't be a function: it's divider_nr.sv.)
     function automatic logic [31:0] apply_op(op_t op, logic [31:0] acc, logic [15:0] sw);
-        // TODO(task 5)
-        // ---- placeholder: replace this block with your design ----
-        return {31'b0, &{1'b0, op, acc, sw}};   // always 0; uses every argument
-        // ---- end placeholder ----
+        case (op)
+            OP_ADD: return acc + sw;
+            OP_SUB: return acc - sw;
+            OP_MULT : return acc * sw;
+            default: return acc;
+        endcase
     endfunction
 
 endpackage

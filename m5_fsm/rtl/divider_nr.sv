@@ -25,12 +25,55 @@ module divider_nr #(
     output logic [BITS-1:0] quotient,
     output logic [BITS-1:0] remainder
 );
-    // TODO(task 6)
-    // ---- placeholder: replace this block with your design ----
-    assign done      = 1'b0;
-    assign quotient  = '0;
-    assign remainder = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, start, dividend, divisor};
-    // ---- end placeholder ----
+    logic[2*BITS:0] rq, next_rq;
+    logic[BITS-1:0] num_cycles;
+    logic running;
+    logic[BITS:0] curr_remainder;
+    logic[BITS-1:0] curr_quotient;
+
+    always_comb begin 
+        curr_remainder = '0;
+        curr_quotient = '0;
+        if (!running) next_rq = '0;
+        else if (num_cycles == BITS) begin 
+            // on the last cycle, just adjust the remainder if it is negative
+            next_rq = rq;
+            {curr_remainder, curr_quotient} = next_rq;
+            if (next_rq[2*BITS]) curr_remainder = curr_remainder + divisor;
+            next_rq = {curr_remainder, curr_quotient};
+        end else begin
+            // on cycles 0 to BITS - 1, do the standard left-shifting and adjusting
+            next_rq = rq << 1;
+            {curr_remainder, curr_quotient} = next_rq;
+
+            if (rq[2*BITS]) curr_remainder = curr_remainder + divisor;
+            else curr_remainder = curr_remainder - divisor;
+            curr_quotient[0] = ~curr_remainder[BITS]; // update the next bit in the quotient
+
+            next_rq = {curr_remainder, curr_quotient};
+        end
+    end
+    
+    always_ff @(posedge clk) begin 
+        done <= '0;
+        if (rst) begin 
+            rq <= '0;
+            num_cycles <= '0;
+            running <= '0;
+        end else if (start & !running) begin 
+            rq <= dividend; // will zero-extend the remainder
+            num_cycles <= '0;
+            running <= 1;
+        end else if (running) begin 
+            num_cycles <= num_cycles + 1;
+            rq <= next_rq;
+            if (num_cycles == BITS) begin 
+                done <= 1;
+                running <= '0;
+            end 
+        end
+    end
+
+    logic discard;
+    assign {discard, remainder, quotient} = rq;
 endmodule

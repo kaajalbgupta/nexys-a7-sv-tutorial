@@ -1,7 +1,8 @@
 # SystemVerilog on the Nexys A7: a hands-on tutorial
 
-Nine modules take you from "a wire between a switch and an LED" to "tilt the
-board and a square moves on a VGA monitor". Each module gives you:
+Ten modules take you from "a wire between a switch and an LED" to "tilt the
+board and a square moves on a VGA monitor", then
+on to the memories a CPU needs. Each module gives you:
 
 - a README with the module's goal, what's new in it (and what to read), a
   numbered task list, and how to run its testbench. The task lists get
@@ -33,7 +34,8 @@ one, ask for it.
 - Modules: [1](#module-1-basics) · [2](#module-2-combinational-building-blocks) ·
   [3](#module-3-sequential-logic) · [4](#module-4-real-world-inputs) ·
   [5](#module-5-state-machines) · [6](#module-6-7-segment-display) ·
-  [7](#module-7-uart) · [8](#module-8-vga) · [9](#module-9-spi-accelerometer)
+  [7](#module-7-uart) · [8](#module-8-vga) · [9](#module-9-spi-accelerometer) ·
+  [10](#module-10-memories)
 - [Reading list](#reading-list)
 
 ## Setup
@@ -286,6 +288,16 @@ The testbench grabs whole frames into PNGs.
 controller FSM. Tilting the board moves the module-8 square.
 
 - **Board:** tilt readings on the LEDs, and the square on VGA.
+
+## Module 10: Memories
+
+[m10_memory/](m10_memory/README.md): block RAM and distributed RAM, inferred
+from your RTL. You'll build a RAM, a ROM loaded from a file, the RISC-V
+register file, and a FIFO. It only needs modules 1–5, so you can do it before
+6–9.
+
+- **Board:** read and write a RAM with the switches (`B=ram`); a light show
+  stored in a ROM (`B=show`).
 
 ---
 

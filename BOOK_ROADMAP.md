@@ -21,7 +21,7 @@ Ground rules for every addition:
 | 3 Combinational logic | Project 2: LOD, ones count, add/sub, multiplier, calculator | m2 tasks 6–9 | **added** |
 | 4 Counting button presses | Project 3: 7-segment counter, debouncing, ILA, CDC; challenge: calculator on the display | m3, m4, m6 | **added**: m3 tasks 6–7, m4 task 6 (ILA), m4 task 7 (multi-bit CDC, with an MMCM) and questions, m6 task 3 |
 | 5 Let's build a calculator | Project 4: FSM calculator with divider; Project 5: traffic light, PWM | m5 | **added**: m5 tasks 5–9; the MMCM went into m4 task 7 instead |
-| 6 FPGA resources | Projects 6–7: PDM microphone, BRAM, FIFO, temperature sensor (I2C) | new module | not started |
+| 6 FPGA resources | Projects 6–7: PDM microphone, BRAM, FIFO, temperature sensor (I2C) | m10 | RAM, ROM, register file and FIFO **added**; microphone and I2C temperature sensor not started |
 | 7 Math, parallelism, pipelining | Projects 8–9: fixed point, floating point, pipelining | new module | not started |
 | 8 AXI | Project 10: AXI streaming IP, IP Integrator | — | optional (Vivado GUI flow) |
 | 9 MIG and DDR2 | Project 11: external memory | — | skipped (IP generator flow) |
@@ -68,14 +68,16 @@ question 4). The MMCM went into m4 task 7, where a second clock is needed.
   (`m4_inputs/board/clk_wiz_m4.tcl`), since that's where two clocks are
   first needed.
 
-### New module: memory and on-board sensors (ch. 6, pp. 191–232)
+### m10: memory, and later the on-board sensors (ch. 6, pp. 191–232)
 
-The tutorial has no memories yet, so this is the biggest gap.
+Done: a RAM, a ROM loaded from a file, a RISC-V register file (not in the
+book; it's for the CPU repo) and a synchronous FIFO, all inferred from RTL.
+Still to do: `xpm_memory`, and the two sensor projects.
 
-- **Block RAM**: inferred from RTL first, then `xpm_memory` (pp. 201–211).
-  Verilator simulates the inferred version; `xpm_*` needs a simulation stub.
-- **A FIFO** (pp. 223–229): write your own synchronous FIFO before looking
-  at the generated one.
+- **Block RAM**: ~~inferred from RTL~~ (done: m10 tasks 1–2), then
+  `xpm_memory` (pp. 201–211). Verilator simulates the inferred version;
+  `xpm_*` needs a simulation stub.
+- ~~**A FIFO** (pp. 223–229)~~: done, as m10 task 4.
 - **PDM microphone** (Project 6, pp. 192–218): capture audio into BRAM and
   play it back on the audio jack.
 - **Temperature sensor over I2C** (Project 7, pp. 218–230): the ADT7420 on

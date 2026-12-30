@@ -14,6 +14,9 @@
 # Vivado's on-chip logic analyzer). The IP is generated and synthesized
 # before the design, and the RTL instantiates it like any module. (Vivado's
 # BASIC license allows the ILA IP, but not mark_debug/create_debug_core.)
+#
+# Memory contents: a source ending in .mem is a $readmemh file. Vivado then
+# finds it by name alone, e.g. $readmemh("show.mem", mem).
 
 if {[llength $argv] < 5} {
     puts "usage: build.tcl <part> <top> <outdir> <xdc> <src.sv>..."
@@ -22,8 +25,13 @@ if {[llength $argv] < 5} {
 lassign $argv part top outdir xdc
 set srcs {}
 set ip_scripts {}
+set mem_files {}
 foreach f [lrange $argv 4 end] {
-    if {[string match *.tcl $f]} { lappend ip_scripts $f } else { lappend srcs $f }
+    switch -glob $f {
+        *.tcl   { lappend ip_scripts $f }
+        *.mem   { lappend mem_files $f }
+        default { lappend srcs $f }
+    }
 }
 file mkdir $outdir
 
@@ -37,6 +45,7 @@ if {[llength $ip_scripts]} {
     synth_ip [get_ips]
 }
 read_verilog -sv $srcs
+if {[llength $mem_files]} { read_mem $mem_files }
 read_xdc $xdc
 
 # --- Synthesis ---------------------------------------------------------------

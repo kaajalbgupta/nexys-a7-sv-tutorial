@@ -244,8 +244,10 @@ def _summarize_failures(results: Path, sim_log: Path, waves: Path) -> str:
             if fail is None:
                 lines.append(f"  PASS {tc.get('name')}")
             else:
-                msg = (fail.get("message") or fail.get("type") or "").split("\n")[0]
-                lines.append(f"  FAIL {tc.get('name')}: {msg}")
+                # First line, plus any lines a test marked with "| " (like a diff).
+                first, *rest = (fail.get("message") or fail.get("type") or "").split("\n")
+                lines.append(f"  FAIL {tc.get('name')}: {first}")
+                lines += [f"       {l.strip()}" for l in rest if l.strip().startswith("| ")]
     else:
         lines.append("  (no results.xml: the simulation crashed; see the log)")
     # Errors the simulator printed itself (assertions from unique/priority
