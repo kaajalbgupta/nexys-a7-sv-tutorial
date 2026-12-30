@@ -26,6 +26,7 @@ module moving_square #(
     output logic [3:0]        g,
     output logic [3:0]        b
 );
+    // TODO(task 3): implement the moving square (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign {pos_x, pos_y} = '0;
     assign {r, g, b} = 12'h000;

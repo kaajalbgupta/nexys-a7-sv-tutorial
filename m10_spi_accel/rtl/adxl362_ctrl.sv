@@ -31,6 +31,7 @@ module adxl362_ctrl #(
     output logic signed [7:0] accel_y,
     output logic              valid
 );
+    // TODO(task 2): implement the accelerometer controller (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign csn     = 1'b1;
     assign sclk    = 1'b0;

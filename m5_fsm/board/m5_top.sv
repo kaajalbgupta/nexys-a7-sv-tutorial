@@ -14,7 +14,7 @@ module m5_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    assign rst = ~CPU_RESETN;   // replace with your module-4 reset synchronizer
+    assign rst = ~CPU_RESETN;   // TODO(m4 task 5): use your reset synchronizer
 
     logic tick_1hz;
     strobe_gen #(.DIV(100_000_000)) u_tick (.clk, .rst, .tick(tick_1hz));

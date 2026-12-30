@@ -18,6 +18,7 @@ module sevenseg_mux #(
     output logic [6:0]  seg_n,   // cathodes a..g, active-low (module 2 order)
     output logic        dp_n     // decimal point cathode, active-low
 );
+    // TODO(task 1): implement the display driver (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign an_n  = '1;
     assign seg_n = '1;

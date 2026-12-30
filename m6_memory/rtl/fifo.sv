@@ -21,6 +21,7 @@ module fifo #(
     input  logic                   out_ready,
     output logic [$clog2(DEPTH):0] count
 );
+    // TODO(task 4): implement the FIFO (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign in_ready  = 1'b0;
     assign out_data  = '0;

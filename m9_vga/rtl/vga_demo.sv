@@ -18,6 +18,7 @@ module vga_demo #(
     output logic              vsync,
     output logic              de
 );
+    // TODO(task 4): put the timing, bars and square together (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign {vga_r, vga_g, vga_b} = 12'h000;
     assign hsync = 1'b1;

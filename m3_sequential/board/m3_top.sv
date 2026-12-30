@@ -25,7 +25,8 @@ module m3_top (
     // Seconds counter.
     counter #(.WIDTH(8)) u_seconds (.clk, .rst, .en(tick_1hz), .count(LED[15:8]));
 
-    // ---- placeholder (task 5): replace with LED[1] toggling once per second ----
+    // TODO(task 5): make LED[1] toggle once per second.
+    // ---- placeholder: replace this block with your design ----
     assign LED[1] = 1'b0;
     logic unused_tick;
     assign unused_tick = tick_1hz;

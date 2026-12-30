@@ -10,6 +10,7 @@ module uart_echo #(
     output logic       tx,
     output logic [7:0] last_byte
 );
+    // TODO(task 3): implement the echo (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign tx        = 1'b1;
     assign last_byte = '0;

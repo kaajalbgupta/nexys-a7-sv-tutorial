@@ -11,7 +11,7 @@ module m7_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    assign rst = ~CPU_RESETN;   // replace with your module-4 reset synchronizer
+    assign rst = ~CPU_RESETN;   // TODO(m4 task 5): use your reset synchronizer
 
     logic tick_1hz;
     logic [15:0] seconds;

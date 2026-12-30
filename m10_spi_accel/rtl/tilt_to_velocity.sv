@@ -13,6 +13,7 @@ module tilt_to_velocity #(
     output logic signed [3:0] vel_x,
     output logic signed [3:0] vel_y
 );
+    // TODO(task 3): implement the tilt mapping (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign vel_x = '0;
     assign vel_y = '0;

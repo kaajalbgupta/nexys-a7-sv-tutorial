@@ -17,7 +17,7 @@ module m10_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    assign rst = ~CPU_RESETN;   // replace with your module-4 reset synchronizer
+    assign rst = ~CPU_RESETN;   // TODO(m4 task 5): use your reset synchronizer
 
     logic signed [7:0] accel_x, accel_y;
     logic              accel_valid;
@@ -28,6 +28,7 @@ module m10_top (
     );
     assign LED = {accel_y, accel_x};
 
+    // TODO(task 4): get this working on the board.
     // If the square moves the wrong way on an axis, negate that axis here.
     logic signed [3:0] vel_x, vel_y;
     tilt_to_velocity u_tilt (.accel_x, .accel_y, .vel_x, .vel_y);

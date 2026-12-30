@@ -11,6 +11,7 @@ module test_pattern #(
     output logic [3:0] g,
     output logic [3:0] b
 );
+    // TODO(task 2): implement the colour bars (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign {r, g, b} = '0;
     logic unused_inputs;

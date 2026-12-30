@@ -33,6 +33,7 @@ module spi_master #(
     output logic       mosi,
     input  logic       miso
 );
+    // TODO(task 1): implement the SPI master (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign rx_byte = '0;
     assign busy    = 1'b0;

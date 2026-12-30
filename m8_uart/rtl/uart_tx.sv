@@ -16,6 +16,7 @@ module uart_tx #(
     output logic       ready,
     output logic       tx
 );
+    // TODO(task 1): implement the transmitter (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign ready = 1'b0;
     assign tx    = 1'b0;

@@ -11,6 +11,7 @@ module rom_sync #(
     input  logic [$clog2(DEPTH)-1:0] addr,
     output logic [WIDTH-1:0]         data
 );
+    // TODO(task 2): implement the ROM (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign data = '0;
     logic unused_inputs;

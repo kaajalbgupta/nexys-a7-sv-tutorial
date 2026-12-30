@@ -12,10 +12,10 @@ board and a square moves on a VGA monitor". Each module gives you:
   compile, so the tests run and fail for a reason.
 - cocotb testbenches with all the plumbing done. Each has smoke checks that
   fail until the RTL works, and `todo(...)` stubs where your own tests go.
-- TODO comments that fade out. In modules 1–3 they mark where your code goes
-  and list what each test should check. Modules 4–5 just mark the spot.
-  From module 6 on there are none: the spec and the task list are all you
-  get.
+- Numbered TODO comments. `TODO(task 3)` marks where your code for task 3 in
+  that module's README goes. In modules 1–3 they also list what each test
+  should check. From module 4 on they only mark the spot: the spec in the
+  header is what you work from. `TODO(m4 task 5)` means task 5 of module 4.
 - a board top and constraints for the Nexys A7-100T
 
 There are **no solutions** in this repo. Some reading links point to complete

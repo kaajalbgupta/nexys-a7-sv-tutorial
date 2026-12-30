@@ -13,7 +13,7 @@ module m8_top (
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    assign rst = ~CPU_RESETN;   // replace with your module-4 reset synchronizer
+    assign rst = ~CPU_RESETN;   // TODO(m4 task 5): use your reset synchronizer
 
     uart_echo #(.CLKS_PER_BIT(868)) u_echo (
         .clk, .rst, .rx(UART_TXD_IN), .tx(UART_RXD_OUT), .last_byte(LED)

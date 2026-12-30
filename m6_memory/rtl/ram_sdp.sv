@@ -15,9 +15,9 @@ module ram_sdp #(
     input  logic [$clog2(DEPTH)-1:0] raddr,
     output logic [WIDTH-1:0]         rdata
 );
-    // ---- placeholder: replace this block with your design ----
-    assign rdata = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, we, waddr, wdata, raddr};
-    // ---- end placeholder ----
+    logic[WIDTH-1:0] ram [DEPTH];
+    always_ff @(posedge clk) begin 
+        if (we) ram[waddr] <= wdata;
+        rdata <= ram[raddr];
+    end
 endmodule

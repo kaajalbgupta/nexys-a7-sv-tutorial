@@ -30,7 +30,7 @@ module m7_calc #(
 );
     logic clk, rst;
     assign clk = CLK100MHZ;
-    assign rst = ~CPU_RESETN;   // replace with your module-4 reset synchronizer
+    assign rst = ~CPU_RESETN;   // TODO(m4 task 5): use your reset synchronizer
 
     // {=, /, *, -, +}
     logic [4:0] btn_async, press, level;
@@ -53,6 +53,7 @@ module m7_calc #(
     assign LED = SW;
 
     logic [7:0] blank;
+    // TODO(task 3): blank the leading zeros (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign blank = '0;
     // ---- end placeholder ----

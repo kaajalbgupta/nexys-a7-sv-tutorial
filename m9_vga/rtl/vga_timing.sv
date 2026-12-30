@@ -26,6 +26,7 @@ module vga_timing #(
     output logic       vsync,
     output logic       frame_start
 );
+    // TODO(task 1): implement the timing generator (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign {sx, sy} = '0;
     assign de          = 1'b0;

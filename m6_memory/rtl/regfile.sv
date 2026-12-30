@@ -16,6 +16,7 @@ module regfile (
     output logic [31:0] rdata1,
     output logic [31:0] rdata2
 );
+    // TODO(task 3): implement the register file (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign rdata1 = '0;
     assign rdata2 = '0;

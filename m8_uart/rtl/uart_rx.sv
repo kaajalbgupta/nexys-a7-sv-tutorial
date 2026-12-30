@@ -13,6 +13,7 @@ module uart_rx #(
     output logic       valid,
     output logic       frame_err
 );
+    // TODO(task 2): implement the receiver (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign data      = '0;
     assign valid     = 1'b0;

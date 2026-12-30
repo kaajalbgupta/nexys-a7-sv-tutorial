@@ -5,6 +5,7 @@ module bin2bcd (
     input  logic [15:0] bin,
     output logic [19:0] bcd
 );
+    // TODO(task 2): implement the binary-to-BCD conversion (spec in the header).
     // ---- placeholder: replace this block with your design ----
     assign bcd = '0;
     logic unused_inputs;
