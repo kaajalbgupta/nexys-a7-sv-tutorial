@@ -21,13 +21,36 @@ module fifo #(
     input  logic                   out_ready,
     output logic [$clog2(DEPTH):0] count
 );
-    // TODO(task 4): implement the FIFO (spec in the header).
-    // ---- placeholder: replace this block with your design ----
-    assign in_ready  = 1'b0;
-    assign out_data  = '0;
-    assign out_valid = 1'b0;
-    assign count     = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, rst, in_data, in_valid, out_ready};
-    // ---- end placeholder ----
+    logic[WIDTH-1:0] queue [DEPTH];
+    logic[$clog2(DEPTH)-1:0] head, tail;
+    logic is_empty;
+
+    always_ff @(posedge clk) begin 
+        if (rst) begin 
+            head <= 0;
+            tail <= 0;
+            is_empty <= 1;
+        end else begin 
+            logic [$clog2(DEPTH)-1:0] new_tail;
+            if (in_valid & in_ready) begin 
+                queue[tail] <= in_data;
+                new_tail = tail + 1; 
+                is_empty <= 0;
+            end else new_tail = tail;
+            tail <= new_tail;
+
+            if (out_valid & out_ready) begin 
+                logic[$clog2(DEPTH)-1:0] new_head;
+                new_head = head + 1;
+                head <= new_head;
+                if (new_head == new_tail) is_empty <= 1;
+            end
+        end
+    end
+
+
+    assign out_data = queue[head];
+    assign count = (is_empty ? 0 : (tail > head ? tail - head : (DEPTH - head + tail)));
+    assign in_ready = count < DEPTH;
+    assign out_valid = count > 0;
 endmodule
