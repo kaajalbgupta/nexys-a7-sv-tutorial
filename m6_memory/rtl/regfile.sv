@@ -16,11 +16,15 @@ module regfile (
     output logic [31:0] rdata1,
     output logic [31:0] rdata2
 );
-    // TODO(task 3): implement the register file (spec in the header).
-    // ---- placeholder: replace this block with your design ----
-    assign rdata1 = '0;
-    assign rdata2 = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, we, waddr, wdata, raddr1, raddr2};
-    // ---- end placeholder ----
+    parameter WIDTH = 32, DEPTH = 32;
+    logic[WIDTH-1:0] registers [DEPTH];
+
+    always_comb begin 
+        rdata1 = registers[raddr1];
+        rdata2 = registers[raddr2];
+    end
+
+    always_ff @(posedge clk) begin 
+        if (we & waddr != 0) registers[waddr] = wdata;
+    end
 endmodule

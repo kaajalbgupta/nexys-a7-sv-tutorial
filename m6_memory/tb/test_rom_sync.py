@@ -5,7 +5,7 @@ Draw addr and data. The first four words of show.mem are 1, 2, 4, 8.
 """
 import cocotb
 
-from tbhelpers import ROOT, as_int, mid_cycle, run_sim, setup_clocked, todo
+from tbhelpers import ROOT, as_int, mid_cycle, run_sim, settle, setup_clocked
 
 SHOW = ROOT / "m6_memory" / "board" / "show.mem"
 WORDS = [int(line, 16) for line in SHOW.read_text().split()]
@@ -27,9 +27,28 @@ async def smoke_one_word(dut):
 
 
 @cocotb.test()
-async def rom_behaviour(dut):
+async def every_word_one_per_cycle(dut):
+    """Step addr through the whole ROM, a new address every cycle."""
     await start(dut)
-    todo("task 2: agree the test cases for the ROM first")
+    for addr, want in enumerate(WORDS):
+        dut.addr.value = addr
+        await mid_cycle(dut.clk)
+        got = as_int(dut.data)
+        assert got == want, f"one edge after addr={addr}: data={got:#06x}, show.mem has {want:#06x}"
+
+
+@cocotb.test()
+async def data_changes_only_at_the_edge(dut):
+    await start(dut)
+    dut.addr.value = 3
+    await mid_cycle(dut.clk)
+    dut.addr.value = 12
+    await settle()
+    got = as_int(dut.data)
+    assert got == WORDS[3], f"addr changed from 3 to 12, no clock edge yet: data={got:#06x}, want {WORDS[3]:#06x}"
+    await mid_cycle(dut.clk)
+    got = as_int(dut.data)
+    assert got == WORDS[12], f"one edge after addr=12: data={got:#06x}, want {WORDS[12]:#06x}"
 
 
 def test_rom_sync():

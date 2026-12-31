@@ -11,10 +11,10 @@ module rom_sync #(
     input  logic [$clog2(DEPTH)-1:0] addr,
     output logic [WIDTH-1:0]         data
 );
-    // TODO(task 2): implement the ROM (spec in the header).
-    // ---- placeholder: replace this block with your design ----
-    assign data = '0;
-    logic unused_inputs;
-    assign unused_inputs = &{1'b0, clk, addr, INIT_FILE[0]};
-    // ---- end placeholder ----
+    logic [WIDTH-1:0] mem [DEPTH];
+    initial $readmemh(INIT_FILE, mem);
+
+    always_ff @(posedge clk) begin 
+        data <= mem[addr];
+    end
 endmodule
